@@ -13,12 +13,12 @@ const values = [
   ['Ship, measure, improve', 'Working software in weeks, with an agreed number to move and a report against it after launch.'],
 ];
 ---
-<Base title="About Us: Founders of a Guildford AI Studio" description="Meet the founders of ARTIV, a Guildford studio that builds and looks after AI systems for established businesses. Real developers, secure by design." breadcrumbs={[{ name: 'About', href: '/about' }]}>
+<Base title="About Us: Founders of a Guildford AI Studio" description="Meet the founders of ARETIV, a Guildford studio that builds and looks after AI systems for established businesses. Real developers, secure by design." breadcrumbs={[{ name: 'About', href: '/about' }]}>
   <Hero eyebrow="About us · Guildford, Surrey" title="Real developers building AI systems, <span class='text-signal'>and staying to look after them.</span>" lede="We are a Guildford studio that designs, builds and runs AI-driven systems and processes for established businesses across Surrey and the South East. The technology changes monthly. The need for someone accountable on your side does not." cta={{ label: 'Book a 30-minute call', href: '/contact' }} />
 
-  <Section eyebrow="The name" title="Why ARTIV.">
+  <Section eyebrow="The name" title="Why ARETIV.">
     <div class="prose-basic max-w-3xl" data-reveal>
-      <p>ARTIV is art plus active. The art is the craft: systems designed properly, built by real developers, tested against real cases before they go anywhere near your customers. The active is what that craft is for: moving your business forward, not producing a deck about it.</p>
+      <p>ARETIV is art plus active: the craft and the doing. The art is the craft: systems designed properly, built by real developers, tested against real cases before they go anywhere near your customers. The active is what that craft is for: moving your business forward, not producing a deck about it.</p>
       <p>AI makes that pairing more important, not less. Businesses are being sold tools that promise to run themselves. In our experience they do not. They need people who understand the models, the data, the security risks and the regulations, and who are reachable when a supplier changes something overnight. We are those people: real developers on your side, keeping your systems streamlined, secure and compliant while you run the business.</p>
     </div>
   </Section>
@@ -28,7 +28,7 @@ const values = [
       {founders.map((f) => (
         <article class="card">
           <div class="relative aspect-square w-full overflow-hidden rounded-3xl border border-line bg-paper-deep">
-            {f.photo ? <img src={f.photo} alt={`${f.name}, ${f.role} of ARTIV`} width="640" height="640" class="h-full w-full object-cover" loading="lazy" /> : <div class="grid h-full w-full place-items-center bg-[linear-gradient(135deg,#dfe6ff,#b9f5d8)] font-display text-7xl font-bold text-ink/70">{f.initials}</div>}
+            {f.photo ? <img src={f.photo} alt={`${f.name}, ${f.role} of ARETIV`} width="640" height="640" class="h-full w-full object-cover" loading="lazy" /> : <div class="grid h-full w-full place-items-center bg-[linear-gradient(135deg,#dfe6ff,#b9f5d8)] font-display text-7xl font-bold text-ink/70">{f.initials}</div>}
           </div>
           <h2 class="mt-6 text-2xl font-bold">{f.name}</h2>
           <p class="mt-1 font-mono text-sm text-signal">{f.role}</p>

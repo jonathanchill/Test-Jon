@@ -1,6 +1,6 @@
 ---
 /**
- * ARTIV logo system (supplied design, concept 01).
+ * ARETIV logo system (supplied design, concept 01, with the E drawn to the same stroke unit).
  * - 'full': the custom-drawn wordmark. This is the logo; it never sits beside the mark.
  * - 'mark': the Apex A lifted from the wordmark, for avatars and tiles.
  * One stroke unit (16 on a 100 cap height). The A has no crossbar; a blue square sits in its place.
@@ -16,12 +16,13 @@ const accent = mono ? ink : '#2b4bff';
     <rect fill={accent} x="42" y="68" width="16" height="16" />
   </svg>
 ) : (
-  <svg class:list={['h-6 w-auto', cls]} viewBox="0 0 414 100" fill="none" role="img" aria-label="ARTIV">
+  <svg class:list={['h-6 w-auto', cls]} viewBox="0 0 504 100" fill="none" role="img" aria-label="ARETIV">
     <path fill={ink} d="M0 100 L40 0 H56 L96 100 H78 L48 25 L18 100 Z" />
     <rect fill={accent} x="40" y="68" width="16" height="16" />
     <path fill={ink} fill-rule="evenodd" transform="translate(110 0)" d="M0 0 H46 A30 30 0 0 1 52.5 59.3 L76 100 H57.5 L35.6 60 H16 V100 H0 Z M16 16 H46 A14 14 0 0 1 46 44 H16 Z" />
-    <path fill={ink} transform="translate(196 0)" d="M0 0 H80 V16 H48 V100 H32 V16 H0 Z" />
-    <rect fill={ink} x="290" y="0" width="16" height="100" />
-    <path fill={ink} transform="translate(318 0)" d="M0 0 H18 L48 75 L78 0 H96 L56 100 H40 Z" />
+    <path fill={ink} transform="translate(200 0)" d="M0 0 H70 V16 H16 V42 H64 V58 H16 V84 H70 V100 H0 Z" />
+    <path fill={ink} transform="translate(286 0)" d="M0 0 H80 V16 H48 V100 H32 V16 H0 Z" />
+    <rect fill={ink} x="380" y="0" width="16" height="100" />
+    <path fill={ink} transform="translate(408 0)" d="M0 0 H18 L48 75 L78 0 H96 L56 100 H40 Z" />
   </svg>
 )}

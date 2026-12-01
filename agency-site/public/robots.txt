@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /thanks
 Disallow: /appointment-thanks
-Sitemap: https://artiv.com/sitemap-index.xml
+Sitemap: https://aretiv.com/sitemap-index.xml

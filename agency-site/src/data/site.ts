@@ -4,16 +4,16 @@
  * domain, address and legal entity. Swap once and the whole site updates.
  */
 export const site = {
-  name: 'ARTIV',
+  name: 'ARETIV',
   legalName: '1minus1 Limited',
-  tradingName: 'Artiv Systems',
+  tradingName: 'Aretiv Systems',
   companyNumber: '04837228',
   registeredOffice: '124 City Road, London, EC1V 2NX',
   tagline: 'AI that ships. Products that last.',
   shortName: 'OppNo',
   description:
     'Guildford AI and digital product studio. We find where AI pays back, prove it in a fixed-price sprint, then build and run the software behind it.',
-  email: 'hello@artiv.com',
+  email: 'hello@aretiv.com',
   phone: '+44 (0)20 0000 0000',
   phoneHref: 'tel:+442000000000',
   addresses: [
