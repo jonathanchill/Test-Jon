@@ -77,8 +77,8 @@ function enter(kind) {
 }
 $('create').onclick = () => enter('create');
 $('join').onclick = () => enter('join');
-$('code').onkeydown = (e) => e.key === 'Enter' && enter('join');
-$('name').onkeydown = (e) => e.key === 'Enter' && enter($('code').value ? 'join' : 'create');
+$('code').onkeydown = (e) => { if (e.key === 'Enter') enter('join'); };
+$('name').onkeydown = (e) => { if (e.key === 'Enter') enter($('code').value ? 'join' : 'create'); };
 
 // ---------- Lobby / results ----------
 $('start').onclick = () => sendMsg({ t: 'start' });
