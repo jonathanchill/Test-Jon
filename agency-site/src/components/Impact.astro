@@ -11,7 +11,7 @@ const stats = [
     <ul class="relative space-y-4 lg:col-span-6">
       {stats.map(([n, suf, l], i) => (
         <li class="stat flex items-center gap-4 rounded-2xl border border-white bg-white/90 p-5 shadow-[0_18px_40px_-20px_rgba(29,54,201,.35)] backdrop-blur" style={`--d:${i * .15}s; margin-left:${i === 1 ? '2.5rem' : i === 2 ? '0.75rem' : '0'}`}>
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-signal/10 text-signal"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/></svg></span>
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-paper-deep"><span class="block h-4 w-4 bg-signal" aria-hidden="true"></span></span>
           <div><p class="font-display text-3xl font-bold leading-none"><span data-count={n} data-suffix={suf}>0</span></p><p class="mt-1 text-sm text-ink/70">{l}</p></div>
         </li>
       ))}
