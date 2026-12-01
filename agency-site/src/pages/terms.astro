@@ -1,15 +1,49 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { site } from '@/data/site';
+const updated = '1 December 2026';
 ---
-<Base title="Terms of Business" description={`Terms of Business for ${site.name}, the Guildford AI and digital product studio: how we handle your data and how we work.`}>
+<Base title="Terms of Business" description={`The terms on which ${site.name} provides AI, software and digital services, and the terms of use for artiv.com.`} breadcrumbs={[{ name: 'Terms of Business', href: '/terms' }]}>
   <article class="container-x max-w-3xl py-16 lg:py-24 prose-basic">
-    <p class="eyebrow">Legal</p>
+    <p class="eyebrow">Legal · Last updated {updated}</p>
     <h1 class="mt-3 text-display-lg font-bold">Terms of Business</h1>
-    <p class="mt-6"><strong>Placeholder.</strong> This page needs the final legal text for {site.legalName}, including company number, registered address, ICO registration and data-processing details. Replace before launch.</p>
-    <h2>Who we are</h2>
-    <p>{site.legalName}, trading as {site.name}. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-    <h2>Last updated</h2>
-    <p>To be confirmed.</p>
+    <p class="mt-6">These are the standard terms on which we work. Every project also has a statement of work that sets out the scope, price and timeline, and where the two conflict the statement of work wins. This page also covers use of the website.</p>
+
+    <h2>Who you are contracting with</h2>
+    <p>{site.tradingName} is a trading name of {site.legalName}, company number {site.companyNumber}, registered office {site.registeredOffice}. "We" and "us" mean that company. Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+    <h2>How engagements work</h2>
+    <ul>
+      <li><strong>Packaged work</strong> such as the 10-Day AI Sprint and the Opportunity Audit is sold at the fixed price shown on the site, for the scope described there.</li>
+      <li><strong>Bespoke work</strong> is scoped with you first and quoted as a fixed price for that scope in a statement of work. Changes to scope are agreed in writing before they are built, with any effect on price and timeline stated.</li>
+      <li><strong>Retained teams and support</strong> run month to month at the rates in the statement of work, with 30 days' notice to end on either side.</li>
+    </ul>
+
+    <h2>Prices and payment</h2>
+    <p>All prices exclude VAT. Packaged work is invoiced in full at the start. Bespoke projects are invoiced against milestones tied to demos, as set out in the statement of work. Invoices are due within 14 days. We may pause work on overdue accounts and charge statutory interest on late payment.</p>
+
+    <h2>What you own</h2>
+    <p>Once paid for, the code, designs, documentation and other deliverables we create for you are yours, delivered into your own repositories and cloud accounts. We keep ownership of our pre-existing tools, templates and know-how, and grant you a perpetual licence to use anything of ours that is embedded in your deliverables. Third-party software and AI services are subject to their own licences.</p>
+
+    <h2>Your responsibilities</h2>
+    <p>You will give us timely access to the people, systems and data the work needs, and you confirm you have the right to let us process that data. You are responsible for decisions you make on the basis of outputs from AI systems; we design, test and document them so those decisions are well informed, but we cannot guarantee any AI system will be correct in every case.</p>
+
+    <h2>Confidentiality and data</h2>
+    <p>Each side keeps the other's confidential information confidential, during and after the engagement. We process personal data on your behalf as a processor under a written agreement, as described in our <a href="/privacy">privacy policy</a>. We do not use your data to train AI models.</p>
+
+    <h2>Warranty and support</h2>
+    <p>We will fix defects in our deliverables reported within 30 days of handover at no charge. Beyond that, support is available under a retainer. We give no warranty for changes made by others, or for third-party services we do not control.</p>
+
+    <h2>Liability</h2>
+    <p>Nothing in these terms limits liability for death, personal injury, fraud or anything else that cannot be limited by law. Otherwise our total liability for any engagement is limited to the fees paid for that engagement, and neither side is liable for indirect or consequential loss, including loss of profit or data.</p>
+
+    <h2>Ending an engagement</h2>
+    <p>Either side may end an engagement on written notice if the other breaches these terms and does not put it right within 14 days. You pay for work done up to that point, and we hand over work in progress.</p>
+
+    <h2>Using this website</h2>
+    <p>The content on artiv.com is ours or used with permission and may not be copied for commercial purposes without consent. Client names and logos appear with those clients' agreement. Case study figures are those reported by the client or measured during the engagement. The site is provided as is, and we may change or remove content at any time.</p>
+
+    <h2>General</h2>
+    <p>These terms are governed by the law of England and Wales and the courts of England and Wales have exclusive jurisdiction. If any part is found unenforceable the rest still applies. These terms, with the relevant statement of work, are the whole agreement between us.</p>
   </article>
 </Base>

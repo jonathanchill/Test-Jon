@@ -1,15 +1,53 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { site } from '@/data/site';
+const updated = '1 December 2026';
 ---
-<Base title="Privacy Policy" description={`Privacy Policy for ${site.name}, the Guildford AI and digital product studio: how we handle your data and how we work.`}>
+<Base title="Privacy Policy" description={`How ${site.name} collects, uses and protects personal data, and your rights under UK data protection law.`} breadcrumbs={[{ name: 'Privacy Policy', href: '/privacy' }]}>
   <article class="container-x max-w-3xl py-16 lg:py-24 prose-basic">
-    <p class="eyebrow">Legal</p>
+    <p class="eyebrow">Legal · Last updated {updated}</p>
     <h1 class="mt-3 text-display-lg font-bold">Privacy Policy</h1>
-    <p class="mt-6"><strong>Placeholder.</strong> This page needs the final legal text for {site.legalName}, including company number, registered address, ICO registration and data-processing details. Replace before launch.</p>
+    <p class="mt-6">This policy explains what personal data we collect when you use artiv.com or work with us, why we collect it, and the rights you have over it. We keep it short and in plain English. If anything is unclear, email us.</p>
+
     <h2>Who we are</h2>
-    <p>{site.legalName}, trading as {site.name}. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-    <h2>Last updated</h2>
-    <p>To be confirmed.</p>
+    <p>{site.tradingName} is a trading name of {site.legalName}, a company registered in England and Wales, company number {site.companyNumber}, registered office {site.registeredOffice}. Our studio is at {site.addresses[0].lines.join(', ')}. We are the data controller for the personal data described here. Contact us at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+    <h2>What we collect and why</h2>
+    <h3>When you contact us or book a call</h3>
+    <p>Your name, email address, company, phone number if you give it, and whatever you tell us about your project. We use this to reply, to prepare for and hold the call, and to send you a proposal if you ask for one. Our lawful basis is taking steps at your request before entering a contract, and our legitimate interest in responding to enquiries.</p>
+    <h3>When you become a client</h3>
+    <p>Contact details for the people we work with, contract and billing information, and the project data you give us access to. We use this to deliver the work and to invoice. Our lawful basis is performance of the contract, and legal obligation for accounting records.</p>
+    <h3>When you use the website</h3>
+    <p>Our hosting provider records standard server logs, including IP address, browser type and pages requested, for security and to keep the site running. If analytics are enabled we use Google Analytics through Google Tag Manager to understand how the site is used; this data is aggregated and we do not use it to identify you. Our lawful basis is legitimate interest in running a secure, working website.</p>
+    <h3>When you use the AI readiness scorecard</h3>
+    <p>Your answers are calculated in your browser and are not sent to us unless you then choose to contact us.</p>
+
+    <h2>Client project data and AI</h2>
+    <p>When we build or run AI systems for a client, we process the data the client gives us only on their instructions, under a written contract, and we act as processor for that data. We do not use client data to train AI models. Where we use third-party AI providers, we choose providers whose terms do not permit training on the data we send, and we say which providers we are using in the project documentation.</p>
+
+    <h2>Who we share data with</h2>
+    <p>We share personal data only with suppliers who help us run the business, and only as far as they need it: our website host and form handler (Netlify), email and productivity tools (Google), our accounting software, and, for client work, the cloud and AI providers named in that project's contract. We do not sell personal data and we do not share it for other people's marketing.</p>
+
+    <h2>International transfers</h2>
+    <p>Some of our suppliers store data outside the UK, including in the United States. Where that happens we rely on the UK International Data Transfer Agreement or an adequacy decision, and on the supplier's own safeguards.</p>
+
+    <h2>How long we keep it</h2>
+    <ul>
+      <li>Enquiries we do not take forward: 12 months, then deleted.</li>
+      <li>Client contact and contract records: for the life of the relationship plus 6 years, for legal and accounting reasons.</li>
+      <li>Website logs: 30 days.</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>We apply least-privilege access, encryption in transit and at rest, and we test the systems we build for data leakage before they go live. Our own accounts use two-factor authentication. No system is perfectly secure, and if we ever became aware of a breach affecting your data we would tell you and, where required, the Information Commissioner's Office without undue delay.</p>
+
+    <h2>Your rights</h2>
+    <p>Under UK GDPR you can ask us to confirm what personal data we hold about you, to correct it, to delete it, to restrict or object to how we use it, or to give it to you in a portable format. Where we rely on consent you can withdraw it at any time. Email <a href={`mailto:${site.email}`}>{site.email}</a> and we will respond within one month. If you are not happy with how we handle your data you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>.</p>
+
+    <h2>Cookies</h2>
+    <p>The site works without cookies. If analytics are enabled, Google Analytics sets cookies to distinguish visitors; you can block these in your browser without affecting the site.</p>
+
+    <h2>Changes</h2>
+    <p>We will update this page when our practices change and show the date at the top.</p>
   </article>
 </Base>

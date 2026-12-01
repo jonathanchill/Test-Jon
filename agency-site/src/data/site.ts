@@ -7,6 +7,8 @@ export const site = {
   name: 'ARTIV',
   legalName: '1minus1 Limited',
   tradingName: 'Artiv Systems',
+  companyNumber: '04837228',
+  registeredOffice: '124 City Road, London, EC1V 2NX',
   tagline: 'AI that ships. Products that last.',
   shortName: 'OppNo',
   description:
