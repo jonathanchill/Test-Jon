@@ -50,6 +50,7 @@ const icons: Record<string, string> = {
 </div>
 
 <script>
+  const init = () => {
   // Travelling dots make one pass, in sequence, when the pipeline scrolls into view.
   document.querySelectorAll<HTMLElement>('.pipeline').forEach((root) => {
     let fired = false;
@@ -67,4 +68,6 @@ const icons: Record<string, string> = {
     start();
     new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['class'] });
   });
+  };
+  ('requestIdleCallback' in window ? requestIdleCallback : (cb: () => void) => setTimeout(cb, 1))(init);
 </script>

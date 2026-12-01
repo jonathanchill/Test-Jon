@@ -52,6 +52,7 @@ const bg = tint === 'mint' ? 'radial-gradient(circle at 50% 50%, rgba(185,245,21
   }
 </style>
 <script>
+  const init = () => {
   // Draw connector lines from the hub to each pill after layout, and start travelling pulses once revealed.
   const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll<HTMLElement>('.radial').forEach((root) => {
@@ -95,4 +96,6 @@ const bg = tint === 'mint' ? 'radial-gradient(circle at 50% 50%, rgba(185,245,21
     start();
     new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['class'] });
   });
+  };
+  ('requestIdleCallback' in window ? requestIdleCallback : (cb: () => void) => setTimeout(cb, 1))(init);
 </script>

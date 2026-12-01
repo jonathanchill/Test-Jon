@@ -7,6 +7,7 @@ export async function getStaticPaths() { const all = await getCollection('insigh
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const more = (await getCollection('insights')).filter((p) => p.id !== entry.id && !p.data.draft).slice(0, 3);
 const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, datePublished: d.date.toISOString(), author: { '@type': 'Person', name: d.author }, publisher: { '@type': 'Organization', name: site.name } };
 ---
 <Base title={d.seoTitle ?? d.title} description={d.description} type="article" jsonLd={ld} breadcrumbs={[{ name: 'Insights', href: '/insights' }, { name: d.title, href: `/insights/${entry.id}` }]}>
@@ -17,6 +18,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: d.t
     <p class="mt-4 text-sm text-muted">By {d.author}</p>
     <div class="prose-basic mt-12"><Content /></div>
     <div class="mt-12 flex flex-wrap gap-2">{d.tags.map((t) => <span class="rounded-full border border-line px-3 py-1 text-sm">{t}</span>)}</div>
+    {more.length > 0 && <div class="mt-14 border-t border-line pt-8"><p class="eyebrow">More insights</p><ul class="mt-4 space-y-3">{more.map((p) => <li><a href={`/insights/${p.id}`} class="text-lg font-semibold underline decoration-ink underline-offset-4 hover:text-signal hover:decoration-signal">{p.data.title}</a></li>)}</ul></div>}
   </article>
   <CtaBand />
 </Base>

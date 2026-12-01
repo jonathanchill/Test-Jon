@@ -24,6 +24,7 @@ import Bento from '@/components/diagrams/Bento.astro';
 
 const work = (await getCollection('work')).filter((w) => w.data.featured).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const quick = services.filter((s) => s.from);
+const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 ---
 <Base title="AI Systems & Product Development, Guildford" description={site.description}>
   <Hero
@@ -120,6 +121,10 @@ const quick = services.filter((s) => s.from);
   </Section>
 
   <Section eyebrow="Kind words" title="What clients say."><Testimonials /></Section>
+
+  <Section eyebrow="Insights" title="Thinking out loud, in plain English." class="bg-paper-deep">
+    <ul class="grid gap-6 md:grid-cols-3" data-reveal="stagger">{posts.map((p) => <li><a href={`/insights/${p.id}`} class="card group block h-full"><p class="eyebrow">{p.data.readingTime} min read</p><h3 class="mt-3 text-xl font-semibold group-hover:text-signal">{p.data.title}</h3><p class="mt-3 text-ink/70">{p.data.description}</p></a></li>)}</ul>
+  </Section>
 
   <Section eyebrow="FAQs" title="Straight answers."><Faq /></Section>
 

@@ -24,6 +24,7 @@ const gtm = import.meta.env.PUBLIC_GTM_ID;
     <main id="main" class="flex-1"><slot /></main>
     <Footer />
     <script>
+      const start = () => {
       // Scroll reveal
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -43,6 +44,10 @@ const gtm = import.meta.env.PUBLIC_GTM_ID;
         }
       }, { threshold: 0.5 });
       document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+      };
+      // Elements above the fold must reveal immediately; everything else can wait for idle.
+      document.querySelectorAll('[data-reveal], [data-animate]').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });
+      ('requestIdleCallback' in window ? requestIdleCallback : (cb: () => void) => setTimeout(cb, 1))(start);
     </script>
   </body>
 </html>

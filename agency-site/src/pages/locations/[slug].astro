@@ -13,7 +13,7 @@ const { loc } = Astro.props;
 const addr = site.addresses[0];
 const allWork = await getCollection('work');
 const nearby = (loc.clients ?? []).map((c) => allWork.find((w) => w.data.client.toLowerCase() === c.toLowerCase())).filter(Boolean) as typeof allWork;
-const others = locations.filter((l) => l.slug !== loc.slug).slice(0, 6);
+const others = locations.filter((l) => l.slug !== loc.slug);
 const growth = services.filter((s) => ['ai-search-visibility', 'marketing-websites', 'process-automation', 'ten-day-ai-sprint', 'ai-opportunity-audit', 'web-platforms'].includes(s.slug));
 const title = `AI & digital agency for ${loc.name}`;
 const description = `Guildford AI and digital agency serving ${loc.name}, ${loc.county}. AI automation, AI search visibility and websites that win customers, ${loc.minutes} minutes from our studio.`;

@@ -29,7 +29,7 @@ const logoFor = (client: string) => clients.find((c) => c.name.toLowerCase() ===
           <div class="relative aspect-[16/11] overflow-hidden rounded-[1.75rem] border border-line bg-paper-deep shadow-[0_30px_60px_-30px_rgba(11,15,26,.35)]">
             <img src={w.data.image} alt={w.data.imageAlt ?? w.data.client} width="1600" height="1000" loading="lazy" decoding="async" draggable="false" class="absolute inset-0 block h-full w-full scale-[1.06] object-cover transition-transform duration-700 ease-out group-hover:scale-100" />
             <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
-            {logo && <span class="absolute left-4 top-4 inline-flex h-10 items-center rounded-full bg-white/95 px-4 shadow-sm backdrop-blur"><img src={logo.src} alt={w.data.client} class="h-4 w-auto max-w-[120px]" loading="lazy" draggable="false" /></span>}
+            {logo && <span class="absolute left-4 top-4 inline-flex h-10 items-center rounded-full bg-white/95 px-4 shadow-sm backdrop-blur"><img src={logo.src} alt={w.data.client} width="120" height="16" class="h-4 w-auto max-w-[120px]" loading="lazy" draggable="false" /></span>}
             <span class="absolute right-4 top-4 rounded-full bg-paper/20 px-3 py-1 text-xs font-semibold text-paper backdrop-blur">{w.data.category}</span>
             <span class="absolute bottom-4 left-4 right-4 truncate text-paper"><span class="eyebrow text-paper/70">{w.data.client}<span class="hidden sm:inline"> · {w.data.sector}{w.data.clientSize && ` · ${w.data.clientSize} staff`}</span></span></span>
           </div>
@@ -42,6 +42,7 @@ const logoFor = (client: string) => clients.find((c) => c.name.toLowerCase() ===
   <div id="cursor-pill" class="pointer-events-none fixed left-0 top-0 z-50 hidden h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink text-xs font-semibold text-paper opacity-0 transition-opacity duration-200 lg:grid" aria-hidden="true">Drag</div>
 </section>
 <script>
+  const init = () => {
   const g = document.getElementById('gallery')!;
   const pill = document.getElementById('cursor-pill')!;
   let down = false, startX = 0, startLeft = 0, moved = false;
@@ -63,6 +64,8 @@ const logoFor = (client: string) => clients.find((c) => c.name.toLowerCase() ===
   g.addEventListener('scroll', onScroll, { passive: true });
   // Wheel: vertical wheel scrolls the strip horizontally when hovering, like the reference.
   g.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && g.scrollWidth > g.clientWidth) { const atEnd = (e.deltaY > 0 && g.scrollLeft + g.clientWidth >= g.scrollWidth - 1) || (e.deltaY < 0 && g.scrollLeft <= 0); if (!atEnd) { e.preventDefault(); g.scrollLeft += e.deltaY; } } }, { passive: false });
+  };
+  ('requestIdleCallback' in window ? requestIdleCallback : (cb: () => void) => setTimeout(cb, 1))(init);
 </script>
 <style>
   .gallery { scroll-behavior: auto; }

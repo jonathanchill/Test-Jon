@@ -27,6 +27,7 @@ export const sectors: Sector[] = [
       { title: 'Suitability and report drafting', body: 'Draft suitability letters and annual review reports from your templates, the client file and the adviser’s notes, with every figure traceable to its source. The adviser edits and signs; the firm keeps the hours.', service: 'ai-product-development' },
       { title: 'Compliance-aware knowledge base', body: 'A private assistant over your policies, provider documents and past advice, answering with citations so staff get the right answer and compliance can see why.', service: 'ai-product-development' },
       { title: 'Secure client portal', body: 'A portal where clients upload documents, sign, and see progress, replacing email attachments and the risk that comes with them.', service: 'web-platforms' },
+      { title: 'AI governance your compliance consultant will sign off', body: 'An inventory of every AI tool in use, an acceptable-use policy, a risk register and testing of anything that touches client data, written for a board and an auditor.', service: 'ai-governance-security' },
     ],
     example: { title: 'What a first project looks like', body: 'A ten-person advice firm in Surrey spends an estimated 20 hours a week preparing annual review packs. In a 10-Day AI Sprint we build a drafting assistant on 30 of their past reviews, test it against the compliance checklist, and hand over a working tool with an approval step. Fixed price, on their data, inside their systems.' },
     faq: [
@@ -49,6 +50,7 @@ export const sectors: Sector[] = [
       { title: 'Admin automation', body: 'Referral triage, appointment correspondence, discharge summaries and insurer paperwork drafted from your templates and records, with a clinician or administrator approving each one.', service: 'process-automation' },
       { title: 'Patient-facing apps and portals', body: 'Booking, pre-appointment forms, results and follow-up in one place, designed to accessibility standards and built to integrate with your practice management system.', service: 'mobile-apps' },
       { title: 'Data readiness for research and reporting', body: 'Clean, well-governed data pipelines so audits, outcomes reporting and research questions can be answered without a week of spreadsheet work.', service: 'data-readiness' },
+      { title: 'Governance for special category data', body: 'Policies, a risk register and leak testing for any AI that touches patient or service-user data, in a form the CQC and your data protection officer can read.', service: 'ai-governance-security' },
     ],
     example: { title: 'What a first project looks like', body: 'A domiciliary care provider with 40 carers wants to cut calls to the office. We audit the policy library, build a cited assistant in a 10-Day Sprint, test it against 200 real questions from carers, and roll it out with a short training session. Head office measures the drop in calls from week one.' },
     faq: [
@@ -71,6 +73,7 @@ export const sectors: Sector[] = [
       { title: 'Customer enquiry assistant', body: 'Answer stock, compatibility, delivery and returns questions from your catalogue and policies, hand anything uncertain to a person with the context attached, and log every answer.', service: 'process-automation' },
       { title: 'Storefront rebuild', body: 'A fast, accessible e-commerce site on a headless platform, with search that understands how your customers actually describe products and trade features for repeat buyers.', service: 'web-platforms' },
       { title: 'Loyalty and retention', body: 'Points, tiers and personalised offers built into your own site and app, driven by real purchase data rather than a bolt-on plugin.', service: 'web-platforms' },
+      { title: 'A brand that works on a 6-inch screen', body: 'Identity, tone of voice and motion designed for the places customers actually meet you: the product page, the app, the order email.', service: 'digital-branding' },
     ],
     example: { title: 'A real one', body: 'WBK, a catering equipment supplier with an unusually broad catalogue, asked us for a faster store and an end to product data being a full-time job. We built a product data engine that enriched nearly five thousand listings in six weeks, a new storefront, and an enquiry assistant. Online conversion rose by more than a quarter. The full case study is below.' },
     faq: [
@@ -93,6 +96,7 @@ export const sectors: Sector[] = [
       { title: 'Campaign and performance reporting', body: 'Data from ad platforms, Steam, YouTube, social and creator tracking in one place every morning, with the first draft of the client report written for an account manager to finish.', service: 'process-automation' },
       { title: 'Content tagging and asset management', body: 'AI tagging of images, video and copy against your taxonomy so assets are findable and rights are tracked, at a scale no team could tag by hand.', service: 'ai-product-development' },
       { title: 'Design systems and multi-brand platforms', body: 'Tokens, components and documentation that keep dozens of squads or titles on one visual system, and website platforms that run many brands from one codebase.', service: 'design-systems' },
+      { title: 'Getting the whole studio using AI well', body: 'Role-based workshops on your own briefs and assets, a prompt library per discipline, and champions who keep it alive, with usage measured before and after.', service: 'ai-adoption-programme' },
     ],
     example: { title: 'A real one', body: '1minus1, a games industry creative agency, had twenty years of work in folders and reporting that took most of a day per client each week. We built a cited knowledge base, automated weekly reporting and a store page audit tool on their own playbook. Reporting time fell by 92% and audits went from a day to fifteen minutes. The full case study is below.' },
     faq: [
@@ -115,6 +119,7 @@ export const sectors: Sector[] = [
       { title: 'Firm knowledge base', body: 'A private assistant over past work, precedents and internal guidance that answers with citations and respects your matter-level permissions.', service: 'ai-product-development' },
       { title: 'Client reporting automation', body: 'Pull data from the tools you already use into one place and draft the monthly report for an account lead to finish. Six hours a week back per manager is typical.', service: 'process-automation' },
       { title: 'AI search visibility as a service', body: 'For agencies: a white-labelled audit of how your clients show up in ChatGPT, Gemini and Perplexity, which you can sell as a new line.', service: 'ai-search-visibility' },
+      { title: 'Firm-wide AI adoption', body: 'Workshops built on your own matters and proposals, playbooks per role, and a champion in each team, so the licences you have bought actually get used.', service: 'ai-adoption-programme' },
     ],
     example: { title: 'A real one', body: 'Thunderbolt, a digital agency in Farnham, wanted an answer when clients asked why ChatGPT recommended a competitor, and wanted reporting off its account managers’ plates. We built a white-labelled AI search visibility service and automated monthly reporting. Fourteen clients bought the new service in the first quarter. The full case study is below.' },
     faq: [
@@ -159,6 +164,7 @@ export const sectors: Sector[] = [
       { title: 'Knowledge base for staff and volunteers', body: 'A cited assistant over policies, procedures and guidance that works on a phone and refuses what it cannot source.', service: 'ai-product-development' },
       { title: 'Impact and funder reporting', body: 'Pull case data, outcomes and finance into one place and draft reports to each funder’s template, leaving the team to add the story.', service: 'data-readiness' },
       { title: 'Accessible digital services', body: 'Websites, portals and apps built to WCAG standards from the start, tested with real users, and easy for a small team to maintain.', service: 'marketing-websites' },
+      { title: 'AI governance trustees can read', body: 'A plain-English description of what each system does, what data it sees, where a person decides and how it is monitored, plus the policy and register behind it.', service: 'ai-governance-security' },
     ],
     example: { title: 'What a first project looks like', body: 'A regional charity with 35 staff spends weeks each quarter assembling funder reports from case notes and spreadsheets. We run a two-week Opportunity Audit, then build a reporting assistant that drafts each funder’s report from the data, with the team reviewing and adding context. The time saved goes back to service delivery.' },
     faq: [
