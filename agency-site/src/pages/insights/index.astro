@@ -8,7 +8,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 ---
 <Base title="Insights on AI Strategy & Delivery" description="Plain-spoken writing on AI strategy, engineering, adoption and digital products.">
   <Hero eyebrow="Insights" title="Thinking out loud, <span class='text-signal'>in plain English.</span>" lede="What we are learning from shipping AI and digital products. No listicles, no hype." />
-  <section class="container-x pb-20">
+  <section class="container-x py-16 lg:py-24">
     <ul class="divide-y divide-line border-y border-line">
       {posts.map((p) => (
         <li><a href={`/insights/${p.id}`} class="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline">
