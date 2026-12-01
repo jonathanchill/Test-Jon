@@ -10,7 +10,7 @@ export const founders = [
     photo: '/team/jonathan.webp',
     initials: 'JH',
     linkedin: '',
-    bio: 'Jonathan has spent two decades building digital products and running agency teams. He leads strategy and delivery at OppositeNumber: finding where AI genuinely pays back in a business and making sure what we build is used, measured and kept honest.',
+    bio: 'Jonathan has spent two decades building digital products and running agency teams. He leads strategy and delivery at ARTIV: finding where AI genuinely pays back in a business and making sure what we build is used, measured and kept honest.',
   },
   {
     name: 'Ewald Weizenbauer',

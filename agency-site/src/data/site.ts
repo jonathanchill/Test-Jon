@@ -4,13 +4,13 @@
  * domain, address and legal entity. Swap once and the whole site updates.
  */
 export const site = {
-  name: 'OppositeNumber',
-  legalName: 'OppositeNumber Ltd',
+  name: 'ARTIV',
+  legalName: 'ARTIV Ltd',
   tagline: 'AI that ships. Products that last.',
   shortName: 'OppNo',
   description:
     'Guildford AI and digital product studio. We find where AI pays back, prove it in a fixed-price sprint, then build and run the software behind it.',
-  email: 'hello@oppositenumber.ai',
+  email: 'hello@artiv.com',
   phone: '+44 (0)20 0000 0000',
   phoneHref: 'tel:+442000000000',
   addresses: [

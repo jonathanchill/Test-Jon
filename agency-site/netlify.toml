@@ -7,7 +7,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  PUBLIC_SITE_URL = "https://oppositenumber.ai"
+  PUBLIC_SITE_URL = "https://artiv.com"
 
 # PUBLIC_SITE_URL drives canonical links, Open Graph URLs and the sitemap.
 # Override it per deploy context in the Netlify UI if you need a staging domain.
@@ -23,13 +23,13 @@
 # Canonical host: send the Netlify subdomain and www to the apex domain.
 [[redirects]]
   from = "https://superlative-alfajores-c5cf7c.netlify.app/*"
-  to = "https://oppositenumber.ai/:splat"
+  to = "https://artiv.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "https://www.oppositenumber.ai/*"
-  to = "https://oppositenumber.ai/:splat"
+  from = "https://www.artiv.com/*"
+  to = "https://artiv.com/:splat"
   status = 301
   force = true
 
@@ -37,3 +37,15 @@
   from = "/team"
   to = "/about"
   status = 301
+
+[[redirects]]
+  from = "https://oppositenumber.ai/*"
+  to = "https://artiv.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.oppositenumber.ai/*"
+  to = "https://artiv.com/:splat"
+  status = 301
+  force = true

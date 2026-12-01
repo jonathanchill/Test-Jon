@@ -7,7 +7,7 @@ import Section from '@/components/Section.astro';
     {founders.map((f) => (
       <article class="card flex flex-col gap-6 sm:flex-row sm:items-start">
         <div class="relative h-40 w-40 shrink-0 overflow-hidden rounded-3xl border border-line bg-paper-deep">
-          {f.photo ? <img src={f.photo} alt={`${f.name}, ${f.role} of OppositeNumber`} width="320" height="320" class="h-full w-full object-cover" loading="lazy" /> : <div class="grid h-full w-full place-items-center bg-[linear-gradient(135deg,#dfe6ff,#b9f5d8)] font-display text-4xl font-bold text-ink/70">{f.initials}</div>}
+          {f.photo ? <img src={f.photo} alt={`${f.name}, ${f.role} of ARTIV`} width="320" height="320" class="h-full w-full object-cover" loading="lazy" /> : <div class="grid h-full w-full place-items-center bg-[linear-gradient(135deg,#dfe6ff,#b9f5d8)] font-display text-4xl font-bold text-ink/70">{f.initials}</div>}
         </div>
         <div>
           <h3 class="text-2xl font-bold">{f.name}</h3>
@@ -19,7 +19,7 @@ import Section from '@/components/Section.astro';
     ))}
   </div>
   <div class="mt-10 flex flex-wrap items-center gap-4">
-    <a href="/about" class="btn-outline">Why we call ourselves OppositeNumber</a>
-    <p class="text-sm text-muted">Your opposite number is the person on the other side who is there to make things work. That is the job.</p>
+    <a href="/about" class="btn-outline">About ARTIV</a>
+    <p class="text-sm text-muted">Art plus active: careful craft that moves your business forward. That is the job.</p>
   </div>
 </Section>
