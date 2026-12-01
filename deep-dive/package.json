@@ -1,0 +1,13 @@
+{
+  "name": "deep-dive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Party quiz diving game: answer to dive deeper, steal your friends' questions.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

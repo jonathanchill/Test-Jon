@@ -1,0 +1,287 @@
+// Deep Dive: party quiz diving game. One Node process serves the client and
+// runs every party (room) over WebSockets. The server is authoritative: clients
+// never receive the correct answer until a question is resolved.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { WebSocketServer } from 'ws';
+import { makeQuestion, PACKS } from './questions.js';
+
+const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
+
+// ---- Game rules ----
+const MAX_PLAYERS = 5;
+const SOLO_MS = 6000; // the owner has the question to themselves for this long
+const QUESTION_MS = 13000; // total life of a question; after SOLO_MS anyone can steal it
+const WRONG_OPEN_MS = 5000; // an owner's wrong answer opens it for stealing for this long
+const BASE_GAIN = 10; // metres for a correct answer
+const STREAK_GAIN = 2; // extra metres per streak step...
+const STREAK_CAP = 5; // ...up to this many steps
+const STEAL_GAIN = 10; // metres for a successful steal
+const BAD_STEAL_LOSS = 5; // metres lost for a wrong steal attempt
+const LEVEL_EVERY = 50; // difficulty rises every this many metres
+const COLORS = ['#ff5d5d', '#ffd23f', '#6dff8f', '#ff8be0', '#ff9a3c'];
+const ROUND_MINUTES = [2, 3, 5];
+
+const rooms = new Map();
+
+function makeCode() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  for (;;) {
+    let code = '';
+    for (let i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)];
+    if (!rooms.has(code)) return code;
+  }
+}
+
+function cleanName(raw) {
+  const name = String(raw ?? '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 10);
+  return name || 'Diver';
+}
+
+function send(ws, msg) {
+  if (ws.readyState === 1) ws.send(JSON.stringify(msg));
+}
+
+function broadcast(room, msg) {
+  for (const p of room.players) send(p.ws, msg);
+}
+
+function snapshot(room, viewer) {
+  const now = Date.now();
+  return {
+    t: 'state',
+    now,
+    code: room.code,
+    phase: room.phase,
+    host: room.players[0]?.id,
+    pack: room.pack,
+    mins: room.mins,
+    packs: PACKS,
+    minuteOptions: ROUND_MINUTES,
+    endAt: room.endAt,
+    you: viewer.id,
+    players: room.players.map((p) => {
+      const q = p.q;
+      const visible = q && (p === viewer || now >= q.stealAt);
+      return {
+        id: p.id,
+        name: p.name,
+        color: p.color,
+        depth: p.depth,
+        streak: p.streak,
+        stats: p.stats,
+        q: q && {
+          id: q.id,
+          bornAt: q.bornAt,
+          stealAt: q.stealAt,
+          expireAt: q.expireAt,
+          locked: q.locked.has(viewer.id),
+          ...(visible ? { text: q.text, choices: q.choices } : {}),
+        },
+      };
+    }),
+  };
+}
+
+function sync(room) {
+  for (const p of room.players) send(p.ws, snapshot(room, p));
+}
+
+function newQuestion(room, p) {
+  const now = Date.now();
+  const solo = room.players.length < 2;
+  const q = makeQuestion(room.pack, Math.floor(p.depth / LEVEL_EVERY), room.used);
+  p.q = {
+    ...q,
+    id: ++room.qseq,
+    bornAt: now,
+    stealAt: solo ? now + QUESTION_MS : now + SOLO_MS,
+    expireAt: now + QUESTION_MS,
+    locked: new Set(),
+  };
+}
+
+function startGame(room) {
+  room.phase = 'play';
+  room.endAt = Date.now() + room.mins * 60000;
+  room.used = new Set();
+  for (const p of room.players) {
+    p.depth = 0;
+    p.streak = 0;
+    p.stats = { correct: 0, steals: 0, stolen: 0 };
+    newQuestion(room, p);
+  }
+  sync(room);
+}
+
+function handleAnswer(room, player, msg) {
+  if (room.phase !== 'play') return;
+  const owner = room.players.find((p) => p.id === msg.owner);
+  const q = owner?.q;
+  if (!q || q.id !== msg.qid || q.locked.has(player.id)) return;
+  const now = Date.now();
+  const right = msg.choice === q.answer;
+  const answer = q.choices[q.answer];
+
+  if (player === owner) {
+    if (right) {
+      const gain = BASE_GAIN + STREAK_GAIN * Math.min(owner.streak, STREAK_CAP);
+      owner.depth += gain;
+      owner.streak++;
+      owner.stats.correct++;
+      broadcast(room, { t: 'fx', kind: 'correct', by: owner.id, gain });
+      newQuestion(room, owner);
+    } else {
+      owner.streak = 0;
+      if (room.players.length < 2) {
+        broadcast(room, { t: 'fx', kind: 'miss', owner: owner.id, answer, reason: 'wrong' });
+        newQuestion(room, owner);
+      } else {
+        // The owner is out; the question is now up for grabs for a short while.
+        q.locked.add(owner.id);
+        q.stealAt = Math.min(q.stealAt, now);
+        q.expireAt = Math.min(q.expireAt, now + WRONG_OPEN_MS);
+        broadcast(room, { t: 'fx', kind: 'wrong', owner: owner.id });
+      }
+    }
+  } else {
+    if (now < q.stealAt) return;
+    if (right) {
+      player.depth += STEAL_GAIN;
+      player.stats.steals++;
+      owner.stats.stolen++;
+      owner.streak = 0;
+      broadcast(room, { t: 'fx', kind: 'steal', by: player.id, owner: owner.id, gain: STEAL_GAIN, answer });
+      newQuestion(room, owner);
+    } else {
+      player.depth = Math.max(0, player.depth - BAD_STEAL_LOSS);
+      q.locked.add(player.id);
+      broadcast(room, { t: 'fx', kind: 'badsteal', by: player.id, owner: owner.id, loss: BAD_STEAL_LOSS });
+    }
+  }
+  sync(room);
+}
+
+function tick() {
+  const now = Date.now();
+  for (const room of rooms.values()) {
+    if (room.phase !== 'play') continue;
+    if (now >= room.endAt) {
+      room.phase = 'over';
+      for (const p of room.players) p.q = null;
+      sync(room);
+      continue;
+    }
+    for (const p of room.players) {
+      if (p.q && now >= p.q.expireAt) {
+        p.streak = 0;
+        broadcast(room, {
+          t: 'fx', kind: 'miss', owner: p.id, answer: p.q.choices[p.q.answer],
+          reason: p.q.locked.has(p.id) ? 'wrong' : 'timeout',
+        });
+        newQuestion(room, p);
+      }
+    }
+    sync(room);
+  }
+}
+setInterval(tick, 250);
+
+function leave(player) {
+  const room = player.room;
+  if (!room) return;
+  player.room = null;
+  room.players = room.players.filter((p) => p !== player);
+  if (!room.players.length) rooms.delete(room.code);
+  else sync(room);
+}
+
+let nextId = 1;
+
+function onMessage(player, msg) {
+  const room = player.room;
+  switch (msg.t) {
+    case 'create':
+    case 'join': {
+      if (room) return;
+      let target;
+      if (msg.t === 'create') {
+        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'mixed', mins: 3, qseq: 0, used: new Set(), endAt: 0 };
+        rooms.set(target.code, target);
+      } else {
+        target = rooms.get(String(msg.code ?? '').toUpperCase().trim());
+        if (!target) return send(player.ws, { t: 'error', msg: 'No party with that code.' });
+        if (target.phase === 'play') return send(player.ws, { t: 'error', msg: 'That party is mid-dive. Join when the round ends.' });
+        if (target.players.length >= MAX_PLAYERS) return send(player.ws, { t: 'error', msg: `That party is full (${MAX_PLAYERS} max).` });
+      }
+      player.name = cleanName(msg.name);
+      player.color = COLORS.find((c) => !target.players.some((p) => p.color === c));
+      player.depth = 0;
+      player.streak = 0;
+      player.stats = { correct: 0, steals: 0, stolen: 0 };
+      player.q = null;
+      player.room = target;
+      target.players.push(player);
+      sync(target);
+      return;
+    }
+    case 'config':
+      if (!room || room.players[0] !== player || room.phase === 'play') return;
+      if (PACKS.includes(msg.pack)) room.pack = msg.pack;
+      if (ROUND_MINUTES.includes(msg.mins)) room.mins = msg.mins;
+      return sync(room);
+    case 'start':
+      if (!room || room.players[0] !== player || room.phase === 'play') return;
+      return startGame(room);
+    case 'lobby':
+      if (!room || room.players[0] !== player || room.phase !== 'over') return;
+      room.phase = 'lobby';
+      return sync(room);
+    case 'answer':
+      if (room) handleAnswer(room, player, msg);
+      return;
+    case 'leave':
+      return leave(player);
+  }
+}
+
+// ---- HTTP: static files ----
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(PUBLIC, urlPath === '/' ? 'index.html' : urlPath);
+  if (!file.startsWith(PUBLIC + path.sep)) {
+    res.writeHead(403).end();
+    return;
+  }
+  fs.readFile(file, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.end(data);
+  });
+});
+
+const wss = new WebSocketServer({ server, maxPayload: 4096 });
+wss.on('connection', (ws) => {
+  const player = { id: 'p' + nextId++, ws, room: null };
+  ws.on('message', (raw) => {
+    let msg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (msg && typeof msg === 'object') onMessage(player, msg);
+  });
+  ws.on('close', () => leave(player));
+  ws.on('error', () => {});
+});
+
+server.listen(PORT, () => console.log(`Deep Dive running on http://localhost:${PORT}`));
