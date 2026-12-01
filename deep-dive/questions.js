@@ -240,10 +240,10 @@ function editDistance(a, b) {
 }
 
 const TIERS = [
-  { name: 'LEGENDARY', gain: 22 },
-  { name: 'RARE', gain: 15 },
-  { name: 'UNCOMMON', gain: 10 },
-  { name: 'COMMON', gain: 6 },
+  { name: 'LEGENDARY', gain: 28 },
+  { name: 'RARE', gain: 19 },
+  { name: 'UNCOMMON', gain: 13 },
+  { name: 'COMMON', gain: 8 },
 ];
 
 /**

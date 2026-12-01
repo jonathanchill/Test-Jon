@@ -20,7 +20,7 @@ Because the game needs a live server (WebSockets), it cannot run on GitHub Pages
 
 The default pack is **Rare answers**: each prompt is open ("Name a noble gas") and you type anything that fits.
 
-- Any answer on the prompt's list counts. The fewer players who give it, the deeper it takes you: common 6 m, uncommon 10 m, rare 15 m, legendary 22 m, plus 1 m per streak step (up to +5 m). The tier compares an answer's share of picks with the most popular answer for that prompt.
+- Any answer on the prompt's list counts. The fewer players who give it, the deeper it takes you: common 8 m, uncommon 13 m, rare 19 m, legendary 28 m, plus 1 m per streak step (up to +5 m). The tier compares an answer's share of picks with the most popular answer for that prompt.
 - Small typos are forgiven, and so are case, accents, punctuation and a leading "the".
 - An answer that is not on the list costs your streak, and you can try again until the timer runs out.
 - For the first 10 seconds a question belongs to its owner. After that it is open until it expires at 20 seconds: the owner can still answer, but so can everyone else.
@@ -45,8 +45,9 @@ Answers that were not on the list are collected in the same file under `suggesti
 
 The sea fills the whole window and the question panel floats over it, on phones and desktops alike. Each player has a tab; a rival's tab lights up when their question opens, and tapping it lets you answer theirs.
 
-- **Zones:** Sunlit Shallows, Twilight Reef (80 m), Midnight Waters (180 m), The Abyss (300 m) and the Hadal Trench (450 m), each with its own sea life. Below about 130 m it gets dark and every diver carries a lamp.
-- **Discoveries:** eight landmarks from the Coral Garden at 40 m to The Leviathan at 520 m. The results screen lists the ones you reached.
+- **The way down:** open ocean first (Sunlit Shallows, Twilight Reef from 80 m, Midnight Waters from 180 m) with mountain ranges and little castles in the distance. At 260 m you reach the sea floor, where a drowned castle and a lit sunken city stand beside a cave mouth. Below that the dive continues through winding caves (Sea Caves, Crystal Depths from 400 m, The Endless Deep from 560 m) that never end. Below about 130 m it gets dark and every diver carries a lamp.
+- **Discoveries:** fourteen landmarks, from the Coral Garden at 40 m to The Leviathan at 520 m. The results screen lists the ones you reached.
+- **Treasure:** chests are scattered all the way down. Tap or click one when it is on screen for +5 m (golden chests +10 m, the Lost Treasure at 280 m +20 m). Each player can open each chest once.
 - **Personal best:** your deepest dive per pack and round length is kept in the browser and drawn as a line to beat.
 - **Bot rivals:** the host can add up to three bots in the lobby (one by default), so the stealing works when you play alone. Bots answer like the crowd, sometimes dither so you can steal from them, and sometimes steal from you. Their answers do not count towards the crowd rarity data.
 

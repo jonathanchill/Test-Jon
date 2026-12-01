@@ -23,6 +23,10 @@ const STREAK_GAIN = 2; // extra metres per streak step...
 const STREAK_CAP = 5; // ...up to this many steps
 const STEAL_GAIN = 10; // metres for a successful steal
 const BAD_STEAL_LOSS = 5; // metres lost for a wrong steal attempt
+const CHEST_GAIN = 5; // metres for tapping a treasure chest...
+const GOLD_CHEST_GAIN = 10; // ...a golden one...
+const LOST_TREASURE_GAIN = 20; // ...and the Lost Treasure landmark at 280 m
+const CHEST_REACH = 75; // a chest can be opened when it is within this many metres of the diver
 const LEVEL_EVERY = 50; // difficulty rises every this many metres
 const COLORS = ['#ff5d5d', '#ffd23f', '#6dff8f', '#ff8be0', '#ff9a3c'];
 const ROUND_MINUTES = [2, 3, 5];
@@ -69,6 +73,8 @@ function snapshot(room, viewer) {
     packs: PACKS,
     minuteOptions: ROUND_MINUTES,
     endAt: room.endAt,
+    chests: room.chests.filter((c) => Math.abs(c.d - viewer.depth) < 220), // only the ones near enough to see
+    got: viewer.got || [],
     you: viewer.id,
     players: room.players.map((p) => {
       const q = p.q;
@@ -111,7 +117,7 @@ function syncBots(room) {
       id: 'b' + nextId++, bot: true, ws: BOT_WS, room,
       name: BOT_NAMES.find((n) => !taken.some((p) => p.name === n)),
       color: COLORS.find((c) => !taken.some((p) => p.color === c)),
-      depth: 0, streak: 0, stats: { correct: 0, steals: 0, stolen: 0 }, q: null,
+      depth: 0, streak: 0, stats: { correct: 0, steals: 0, stolen: 0, chests: 0 }, q: null,
     });
   }
   room.players = [...humans, ...bots];
@@ -161,10 +167,15 @@ function startGame(room) {
   room.phase = 'play';
   room.endAt = Date.now() + room.mins * 60000;
   room.used = new Set();
+  // Chests are scattered down the shaft; every player can open each one once. Id 0 is the Lost Treasure landmark.
+  room.chests = [{ id: 0, d: 280, big: true }];
+  for (let d = 22, id = 1; d < 4000; d += 26 + Math.random() * 22, id++)
+    if (Math.abs(d - 280) > 14) room.chests.push({ id, d: Math.round(d), x: Math.random(), gold: id % 4 === 0 });
   for (const p of room.players) {
+    p.got = [];
     p.depth = 0;
     p.streak = 0;
-    p.stats = { correct: 0, steals: 0, stolen: 0 };
+    p.stats = { correct: 0, steals: 0, stolen: 0, chests: 0 };
     newQuestion(room, p);
   }
   sync(room);
@@ -258,6 +269,18 @@ function handleTyped(room, player, owner, q, text, now) {
   newQuestion(room, owner);
 }
 
+function handleGrab(room, player, id) {
+  if (room.phase !== 'play') return;
+  const chest = room.chests.find((c) => c.id === id);
+  if (!chest || player.got.includes(id) || Math.abs(player.depth - chest.d) > CHEST_REACH) return;
+  const gain = chest.big ? LOST_TREASURE_GAIN : chest.gold ? GOLD_CHEST_GAIN : CHEST_GAIN;
+  player.got.push(id);
+  player.depth += gain;
+  player.stats.chests++;
+  broadcast(room, { t: 'fx', kind: 'treasure', by: player.id, gain, big: !!chest.big });
+  sync(room);
+}
+
 function tick() {
   const now = Date.now();
   for (const room of rooms.values()) {
@@ -306,7 +329,7 @@ function onMessage(player, msg) {
       if (room) return;
       let target;
       if (msg.t === 'create') {
-        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'rarity', mins: 3, bots: 1, qseq: 0, used: new Set(), endAt: 0 };
+        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'rarity', mins: 3, bots: 1, chests: [], qseq: 0, used: new Set(), endAt: 0 };
         rooms.set(target.code, target);
       } else {
         target = rooms.get(String(msg.code ?? '').toUpperCase().trim());
@@ -319,7 +342,7 @@ function onMessage(player, msg) {
       player.color = COLORS.find((c) => !target.players.some((p) => p.color === c));
       player.depth = 0;
       player.streak = 0;
-      player.stats = { correct: 0, steals: 0, stolen: 0 };
+      player.stats = { correct: 0, steals: 0, stolen: 0, chests: 0 };
       player.q = null;
       player.room = target;
       target.players.push(player);
@@ -341,6 +364,9 @@ function onMessage(player, msg) {
       if (!room || room.players[0] !== player || room.phase !== 'over') return;
       room.phase = 'lobby';
       return sync(room);
+    case 'grab':
+      if (room) handleGrab(room, player, msg.id);
+      return;
     case 'answer':
       if (room) handleAnswer(room, player, msg);
       return;

@@ -3,17 +3,20 @@
 
 const $ = (id) => document.getElementById(id);
 const screens = ['home', 'lobby', 'game', 'over'];
+const FLOOR = 260; // the sea floor; below it the dive continues through caves
 const ZONES = [
   [0, 'Sunlit Shallows'],
   [80, 'Twilight Reef'],
   [180, 'Midnight Waters'],
-  [300, 'The Abyss'],
-  [450, 'Hadal Trench'],
+  [FLOOR, 'Sea Caves'],
+  [400, 'Crystal Depths'],
+  [560, 'The Endless Deep'],
 ];
 // Things to find on the way down: [depth in metres, name]
 const LANDMARKS = [
-  [40, 'Coral Garden'], [90, 'The Shipwreck'], [150, 'Whale Song'], [210, 'Sunken Ruins'],
-  [280, 'Lost Treasure'], [350, 'Whale Fall'], [430, 'Black Smokers'], [520, 'The Leviathan'],
+  [40, 'Coral Garden'], [90, 'The Shipwreck'], [150, 'Whale Song'], [180, 'Research Sub'], [210, 'Sunken Ruins'],
+  [245, 'Drowned Castle'], [252, 'The Sunken City'], [280, 'Lost Treasure'], [320, 'Giant Octopus'], [350, 'Ancient Bones'],
+  [390, 'Crystal Cavern'], [430, 'Lava Vents'], [480, 'Crashed Saucer'], [520, 'The Leviathan'],
 ];
 const PACK_NAMES = { rarity: 'Rare answers', mixed: 'Maths + trivia', maths: 'Maths', trivia: 'Trivia', french: 'French' };
 
@@ -144,7 +147,7 @@ function renderOver() {
     ...ranked.map((p, i) => {
       const li = el('li');
       li.append(el('span', '', `${i + 1}.`), swatch(p.color), el('span', '', p.name), el('span', 'depth', `${p.depth} m`));
-      li.append(el('span', 'sub', `${p.stats.correct} right · ${p.stats.steals} stolen · robbed ${p.stats.stolen}×`));
+      li.append(el('span', 'sub', `${p.stats.correct} right · ${p.stats.steals} stolen · robbed ${p.stats.stolen}× · ${p.stats.chests} chests`));
       return li;
     }),
   );
@@ -173,6 +176,7 @@ function onState(msg) {
     show(S.phase === 'play' ? 'game' : S.phase);
     if (S.phase === 'play') {
       disp.clear();
+      dispX.clear();
       floaters.length = 0;
       uiSig = '';
       selected = null;
@@ -388,6 +392,13 @@ function onFx(fx) {
       else if (fx.owner === mine) toast(fx.tier ? `${name(fx.by)} stole your question with ${fx.answer}!` : `${name(fx.by)} stole your question! It was ${fx.answer}.`, 'bad'), beep(200, 0.25);
       else toast(`${name(fx.by)} stole from ${name(fx.owner)}!`, 'steal');
       break;
+    case 'treasure':
+      floater(fx.by, `+${fx.gain} TREASURE`, '#ffd23f');
+      if (fx.by === mine) {
+        toast(fx.big ? `The Lost Treasure! +${fx.gain} m` : `Treasure! +${fx.gain} m`, 'good');
+        [988, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, 0.09), i * 70));
+      }
+      break;
     case 'badsteal':
       floater(fx.by, `-${fx.loss}`, '#ff5d5d');
       if (fx.by === mine) toast(`Bad steal! −${fx.loss} m`, 'bad'), beep(160, 0.2);
@@ -426,10 +437,12 @@ let W = 320, H = 180; // size of the view in game pixels; follows the window
 const PPM = 2; // pixels per metre
 let DIVER_Y = 74; // where my diver sits on screen (kept clear of the question dock)
 const disp = new Map(); // player id -> smoothed depth
+const dispX = new Map(); // player id -> smoothed screen x (divers drift to stay inside the cave)
 const floaters = [];
 let cam = 0;
 let lastZone = '';
 let banner = null; // { text, sub, born }
+let hot = []; // chests on screen that can be tapped this frame: { id, x, y }
 let glow = []; // draw calls deferred until after the darkness layer, so they shine in the deep
 
 // 3x5 pixel font, 15 bits per glyph, top-left first
@@ -510,13 +523,13 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const STOPS = [
   [0, [63, 182, 232]], [80, [27, 111, 181]], [180, [13, 58, 120]], [300, [7, 26, 68]], [450, [3, 9, 30]], [800, [1, 3, 12]],
 ];
-function seaColor(depth) {
+function seaColor(depth, f = 1) {
   for (let i = 1; i < STOPS.length; i++) {
     if (depth <= STOPS[i][0]) {
       const [d0, a] = STOPS[i - 1], [d1, b] = STOPS[i];
       // Quantise the blend so the gradient shows as pixel-art bands
-      const t = Math.round(((depth - d0) / (d1 - d0)) * 8) / 8;
-      return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
+      const t = Math.round(((Math.max(depth, 0) - d0) / (d1 - d0)) * 8) / 8;
+      return `rgb(${a.map((v, k) => Math.round((v + (b[k] - v) * t) * f)).join(',')})`;
     }
   }
   return 'rgb(1,3,12)';
@@ -529,8 +542,15 @@ function zoneName(depth) {
 /** Rock wall thickness in game pixels at a depth; side 0 = left, 1 = right. The shaft opens up at the surface. */
 function wallAt(depth, side) {
   if (depth < 6) return 0;
-  const taper = Math.min(1, (depth - 6) / 30);
-  return Math.round(taper * (W * 0.035 + W * 0.07 * noise(depth / 13 + side * 77) + 4 * noise(depth / 4 + side * 31)));
+  if (depth < FLOOR) {
+    const taper = Math.min(1, (depth - 6) / 30);
+    return Math.round(taper * (W * 0.035 + W * 0.07 * noise(depth / 13 + side * 77) + 4 * noise(depth / 4 + side * 31)));
+  }
+  // Below the sea floor: a winding cave shaft that widens into chambers and narrows again, for ever
+  const d = depth - FLOOR;
+  const half = W * ((W < 300 ? 0.27 : 0.2) + 0.1 * noise(d / 37 + 3));
+  const mid = W * (0.5 + 0.24 * (noise(d / 53 + 9) - 0.5) * Math.min(1, d / 40));
+  return Math.max(4, Math.round((side ? W - mid - half : mid - half) + 3 * noise(depth / 4 + side * 31)));
 }
 function rockColor(depth, f = 1) {
   const t = clamp(depth / 400, 0, 1);
@@ -602,6 +622,66 @@ function whale(headX, y, col, belly) {
   px(headX + 34, y + 8, 12, 3, col);
 }
 
+/** A treasure chest centred on x, sitting on y. Open ones are dull and empty. */
+function chest(x, y, gold, open) {
+  const wood = gold ? '#c98a12' : '#7a4a1f', lid = gold ? '#ffd23f' : '#96602a', band = gold ? '#fff38a' : '#ffd23f';
+  px(x - 6, y - 7, 12, 7, open ? shade('#7a4a1f', 0.6) : wood);
+  if (open) {
+    px(x - 6, y - 11, 12, 2, shade('#96602a', 0.6));
+    px(x - 5, y - 7, 10, 2, '#120c0a');
+  } else {
+    px(x - 6, y - 10, 12, 3, lid);
+    px(x - 6, y - 6, 12, 1, band);
+    px(x - 1, y - 7, 2, 3, band);
+  }
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  if (!S || S.phase !== 'play') return;
+  const r = cv.getBoundingClientRect();
+  const gx = ((e.clientX - r.left) / r.width) * W, gy = ((e.clientY - r.top) / r.height) * H;
+  // Generous hit area: chests are small and thumbs are not
+  const target = hot.find((c) => Math.abs(c.x - gx) < 16 && Math.abs(c.y - 5 - gy) < 16);
+  if (target) sendMsg({ t: 'grab', id: target.id });
+});
+
+/** Distant scenery on a slower parallax layer: mountain ranges topped with towers and little castles. */
+function drawRidges(t, DY) {
+  const PAR = 0.55;
+  for (let k = 0; ; k++) {
+    const far = 40 + k * 48;
+    const y = Math.round(DY + (far - cam * PAR) * PPM);
+    if (y > H + 50 || far / PAR > FLOOR - 30) break; // the far scenery belongs to the open ocean
+    if (y < -50) continue;
+    const col = seaColor(far / PAR, 0.8), lit = seaColor(far / PAR, 0.95);
+    const top = (x) => Math.round(10 + 24 * noise(x / 31 + k * 17) + 7 * noise(x / 9 + k * 5));
+    for (let x = 0; x < W; x += 2) {
+      const h = top(x);
+      px(x, y - h, 2, h + 12, col);
+      px(x, y - h, 2, 1, lit);
+      for (let r = 0; r < 4; r++) if (((x >> 1) + r) % 2) px(x, y + 12 + r * 2, 2, 2, col); // dissolve into the haze
+    }
+    for (let j = 0; j < 4; j++) {
+      const hsh = hash(k * 7 + j * 3 + 2);
+      if (hsh > 0.7) continue;
+      const tx = Math.round(hash(k * 3 + j + 1) * (W - 20)) + 6, by = y - top(tx);
+      if (hsh < 0.3) { // a little castle: keep, two towers, flag
+        px(tx - 6, by - 7, 14, 8, col);
+        px(tx - 8, by - 14, 5, 15, col);
+        px(tx + 5, by - 16, 5, 17, col);
+        for (const cx of [tx - 8, tx - 5, tx + 5, tx + 8]) px(cx, by - (cx > tx ? 18 : 16), 2, 2, col);
+        px(tx + 7, by - 23, 1, 6, col);
+        px(tx + 8, by - 23, 3, 2, lit);
+        glow.push(() => { ctx.globalAlpha = 0.55; px(tx - 6, by - 10, 1, 2, '#ffe89a'); px(tx + 7, by - 11, 1, 2, '#ffe89a'); px(tx, by - 3, 2, 3, '#ffe89a'); ctx.globalAlpha = 1; });
+      } else { // a lone spire
+        px(tx, by - 12, 4, 13, col);
+        px(tx + 1, by - 16, 2, 4, col);
+        glow.push(() => { ctx.globalAlpha = 0.5; px(tx + 1, by - 8, 1, 2, '#9be8ff'); ctx.globalAlpha = 1; });
+      }
+    }
+  }
+}
+
 function drawLandmarks(t, yOf, mineX) {
   const near = (d) => { const y = yOf(d); return y > -70 && y < H + 70 ? y : null; };
   let y;
@@ -632,6 +712,113 @@ function drawLandmarks(t, yOf, mineX) {
     px(x0 + 36, y - 12, 2, 12, '#4a3020');
     kelp(x0 + 30, y, 9, t, 3);
   }
+  if ((y = near(FLOOR - 5)) !== null) { // Drowned Castle, standing on the sea floor beside the cave mouth
+    const x0 = Math.max(-4, L(FLOOR + 1) - 62), stone = '#7d8598', dim = '#59607a', gy = y;
+    px(x0 + 12, y - 12, 34, 22, stone); // curtain wall
+    for (let i = 0; i < 6; i++) px(x0 + 12 + i * 6, y - 15, 3, 3, stone);
+    px(x0 + 24, y - 1, 10, 11, '#1a1f33'); // gate
+    px(x0 + 26, y - 3, 6, 2, '#1a1f33');
+    for (const [dx, h] of [[4, 40], [44, 46]]) { // towers
+      px(x0 + dx, y + 10 - h, 11, h, stone);
+      px(x0 + dx + 8, y + 10 - h, 3, h, dim);
+      for (let i = 0; i < 3; i++) px(x0 + dx - 1 + i * 5, y + 7 - h, 3, 3, stone);
+    }
+    px(x0 + 49, y - 48, 1, 12, dim);
+    px(x0 + 50, y - 48 + Math.round(Math.sin(t * 3)), 6, 4, '#d94f3d'); // flag
+    kelp(x0 + 20, y + 10, 10, t, 2);
+    glow.push(() => {
+      for (const [dx, dy] of [[8, -22], [8, -10], [48, -26], [48, -12], [18, -6], [38, -6]])
+        if (Math.sin(t * 1.3 + dx + dy) > -0.7) px(x0 + dx, gy + dy, 2, 3, '#ffe89a');
+    });
+  }
+  if ((y = near(180)) !== null) { // Research Sub, sweeping its searchlight across the shaft
+    const span = W + 140, sx = ((t * 9) % span) - 70, sy = y + Math.sin(t * 0.8) * 5;
+    px(sx, sy - 5, 34, 11, '#f08a24');
+    px(sx + 2, sy - 7, 30, 2, '#f08a24');
+    px(sx + 2, sy + 6, 30, 2, '#c66a14');
+    px(sx + 34, sy - 3, 3, 7, '#f08a24');
+    px(sx + 12, sy - 12, 9, 5, '#c66a14'); // conning tower
+    px(sx + 16, sy - 16, 1, 4, '#c66a14');
+    px(sx - 4, sy - 1 + (Math.floor(t * 12) % 2 ? -4 : 0), 2, 7, '#5b6475'); // propeller
+    px(sx - 2, sy, 2, 2, '#5b6475');
+    glow.push(() => {
+      px(sx + 24, sy - 2, 5, 5, '#9be8ff');
+      px(sx + 8, sy - 1, 3, 3, '#9be8ff');
+      ctx.fillStyle = 'rgba(255,250,200,0.13)';
+      for (let i = 0; i < 46; i += 2) ctx.fillRect(Math.round(sx + 37 + i), Math.round(sy - 1 - i * 0.28), 2, Math.round(3 + i * 0.56));
+      px(sx + 36, sy, 2, 2, '#fff6c0');
+    });
+  }
+  if ((y = near(FLOOR - 7)) !== null) { // The Sunken City: a lit skyline along the sea floor
+    const base = y + 14, cy0 = y;
+    const hull = '#16365f', hull2 = '#1f4a7a';
+    const blocks = [];
+    for (let x = 0, i = 0; x < W; i++) {
+      const w = 7 + Math.round(hash(i + 60) * 9), h = 12 + Math.round(hash(i + 90) * 40 * (0.5 + 0.5 * Math.sin((x / W) * Math.PI)));
+      const kind = hash(i + 120);
+      px(x, base - h, w, h, i % 2 ? hull : hull2);
+      if (kind < 0.25) { px(x + 1, base - h - 3, w - 2, 3, hull2); px(x + 2, base - h - 5, w - 4, 2, hull2); } // dome
+      else if (kind < 0.45) { px(x + (w >> 1), base - h - 9, 1, 9, hull2); px(x + (w >> 1) - 1, base - h - 4, 3, 4, hull2); } // spire
+      else if (kind < 0.6) for (let c = 0; c < w; c += 3) px(x + c, base - h - 2, 2, 2, hull); // battlements
+      blocks.push([x, w, h, i]);
+      x += w + (hash(i + 150) < 0.2 ? 3 : 0);
+    }
+    // The great dome
+    const mx = Math.round(W * 0.8);
+    for (let dy = 0; dy < 22; dy++) { const half = Math.round(30 * Math.sqrt(1 - (dy / 22) ** 2)); px(mx - half, base - 22 + (21 - dy) - 0, half * 2, 1, dy % 7 === 0 ? '#2f6aa0' : '#1c4474'); }
+    glow.push(() => {
+      for (const [x, w, h, i] of blocks)
+        for (let wy = 3; wy < h - 2; wy += 5)
+          for (let wx = 1; wx < w - 2; wx += 3)
+            if (hash(i * 13 + wy * 7 + wx) < 0.55 && Math.sin(t * 0.7 + i + wy) > -0.85) px(x + wx, base - h + wy, 1, 2, hash(i + wx) < 0.3 ? '#6dfff0' : '#ffe89a');
+      ctx.globalAlpha = 0.5 + 0.2 * Math.sin(t * 2);
+      for (let dy = 0; dy < 22; dy += 1) { const half = Math.round(30 * Math.sqrt(1 - (dy / 22) ** 2)); px(mx - half, cy0 + 14 - 1 - dy, 1, 1, '#6dfff0'); px(mx + half - 1, cy0 + 14 - 1 - dy, 1, 1, '#6dfff0'); }
+      ctx.globalAlpha = 1;
+      px(mx - 1, cy0 - 16, 2, 8, '#fff38a');
+    });
+  }
+  if ((y = near(320)) !== null) { // Giant Octopus clinging to the wall
+    const x0 = R(320), oy = y, body = '#8a3f9e', dk = '#5e2670';
+    for (let a = 0; a < 5; a++)
+      for (let i = 0; i < 44; i++) {
+        const tx = x0 - 10 - i, ty = y + 2 + a * 5 + Math.sin(t * 1.2 + i * 0.17 + a * 1.3) * (2 + i * 0.16) + i * (a - 2) * 0.22;
+        px(tx, ty, 2, Math.max(1, 4 - i * 0.07), i % 6 < 2 ? dk : body);
+      }
+    for (let dy = -16; dy <= 6; dy++) { const half = Math.round(15 * Math.sqrt(Math.max(0, 1 - ((dy + 5) / 12) ** 2))); if (half) px(x0 - 14 - half, y + dy, half * 2, 1, dy < -10 ? dk : body); }
+    glow.push(() => {
+      const blink = (t % 5) < 0.2;
+      if (!blink) { px(x0 - 24, oy - 4, 4, 4, '#fff38a'); px(x0 - 12, oy - 4, 4, 4, '#fff38a'); px(x0 - 23, oy - 3, 2, 3, '#120c0a'); px(x0 - 11, oy - 3, 2, 3, '#120c0a'); }
+    });
+  }
+  const caverns = [390];
+  for (let k = Math.max(0, Math.floor((cam - 700) / 110)); k < Math.max(0, Math.floor((cam - 700) / 110)) + 4; k++) caverns.push(600 + k * 110);
+  for (const cd of caverns) if ((y = near(cd)) !== null) { // Crystal Cavern (and more of them, deeper)
+    const cols = ['#6dfff0', '#b07bff', '#ff7bf0', '#7b9dff'];
+    const gy = y;
+    for (const [x0, dir] of [[L(cd), 1], [R(cd), -1]])
+      for (let c = 0; c < 6; c++) {
+        const cx = x0 + dir * (3 + c * 6), h = 10 + Math.round(hash(c + (dir > 0 ? 0 : 20)) * 22), col = cols[(c + (dir > 0 ? 0 : 2)) % 4];
+        glow.push(() => {
+          ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 1.6 + c);
+          px(cx - 1, gy + 10 - h, 3, h, col);
+          px(cx, gy + 7 - h, 1, 3, '#ffffff');
+          px(cx - 2, gy + 14 - h, 1, h - 6, shade(col, 0.6));
+          ctx.globalAlpha = 0.12;
+          px(cx - 6, gy + 4 - h, 13, h + 8, col);
+          ctx.globalAlpha = 1;
+        });
+      }
+  }
+  if ((y = near(480)) !== null) { // Crashed Saucer
+    const x0 = L(480), gy = y;
+    ledge(x0 - 2, y + 10, 64, 480);
+    for (let i = 0; i < 48; i++) { const h = Math.round(5 * Math.sqrt(1 - ((i - 24) / 24) ** 2)); if (h) px(x0 + 8 + i, y + 2 - h + Math.round(i * 0.12), 1, h * 2, i % 8 < 1 ? '#6f7890' : '#9aa3b8'); }
+    glow.push(() => {
+      for (let dy = 0; dy < 8; dy++) { const half = Math.round(9 * Math.sqrt(1 - (dy / 8) ** 2)); px(x0 + 30 - half, gy - 3 - dy + 2, half * 2, 1, '#7dffd8'); }
+      for (let i = 0; i < 6; i++) px(x0 + 13 + i * 8, gy + 3 + Math.round(i * 0.9), 2, 2, Math.floor(t * 4 + i) % 3 ? ['#ff5d5d', '#ffd23f', '#6dff8f'][i % 3] : '#2a2f40');
+      px(x0 + 28, gy - 6, 2, 3, '#06040c'); px(x0 + 33, gy - 6, 2, 3, '#06040c'); // somebody is still inside
+    });
+  }
   if ((y = near(150)) !== null) { // Whale Song: a whale cruising through the background
     const span = W + 260;
     whale(W + 20 - ((t * 7) % span), y + Math.sin(t * 0.6) * 4, '#1d4f8f', '#3f78b8');
@@ -650,23 +837,21 @@ function drawLandmarks(t, yOf, mineX) {
     px(x0 + 4, y - 20, 38, 1, dim);
     px(x0 + 26, y + 6, 5, 3, dim); // fallen drum
   }
-  if ((y = near(280)) !== null) { // Lost Treasure
-    const x0 = R(280) - 26;
+  if ((y = near(280)) !== null) { // Lost Treasure: a big chest worth tapping
+    const x0 = R(280) - 26, ty = y, taken = S.got.includes(0);
     ledge(x0 - 4, y + 10, 34, 280);
-    px(x0, y + 2, 14, 8, '#7a4a1f');
-    px(x0, y, 14, 3, '#96602a');
-    px(x0, y + 4, 14, 2, '#ffd23f');
-    px(x0 + 6, y + 3, 2, 4, '#fff38a');
     px(x0 + 16, y + 8, 3, 2, '#ffd23f');
     px(x0 - 3, y + 9, 2, 1, '#ffd23f');
-    const ty = y;
+    if (!taken) hot.push({ id: 0, x: x0 + 7, y: y + 10 });
     glow.push(() => {
-      for (let i = 0; i < 5; i++) if (Math.sin(t * 4 + i * 1.9) > 0.3) px(x0 - 2 + hash(i + 3) * 20, ty - 6 + hash(i + 9) * 10, 1, 1, '#fff38a');
-      px(x0, ty + 4, 14, 1, '#ffd23f');
-      px(x0 + 6, ty + 3, 2, 4, '#fff38a');
+      chest(x0 + 7, ty + 10, true, taken);
+      if (taken) return;
+      chest(x0 + 7, ty + 3, true, false); // stacked: it is a big haul
+      for (let i = 0; i < 6; i++) if (Math.sin(t * 4 + i * 1.9) > 0.3) px(x0 - 4 + hash(i + 3) * 24, ty - 14 + hash(i + 9) * 16, 1, 1, '#fff38a');
+      if (Math.sin(t * 6) > -0.3) drawTextC('TAP!', x0 + 7, ty - 20, '#ffd23f');
     });
   }
-  if ((y = near(350)) !== null) { // Whale Fall
+  if ((y = near(350)) !== null) { // Ancient Bones
     const x0 = L(350), bone = '#d8d8c8';
     ledge(x0 - 2, y + 10, 60, 350);
     px(x0 + 6, y + 6, 38, 2, bone);
@@ -686,7 +871,7 @@ function drawLandmarks(t, yOf, mineX) {
       ctx.globalAlpha = 1;
     });
   }
-  if ((y = near(430)) !== null) { // Black Smokers
+  if ((y = near(430)) !== null) { // Lava Vents
     for (const [x0, dir] of [[L(430), 1], [R(430), -1]]) {
       for (let c = 0; c < 2; c++) {
         const cx = x0 + dir * (3 + c * 9) - (dir < 0 ? 5 : 0), h = 14 + c * 8;
@@ -738,6 +923,7 @@ function drawCreatures(t, yOf, firstDepth) {
     const span = W + 80;
     const x = ((((hash(k + 11) * 500 + t * speed * dir) % span) + span) % span) - 40;
     const flip = dir > 0;
+    if (depth >= FLOOR - 12 && (x < wallAt(depth, 0) + 2 || x > W - wallAt(depth, 1) - 30)) continue; // in the caves, stay inside the rock
     const h = hash(k * 3.7 + 1);
     const type = depth < 80 ? (h < 0.22 ? 'turtle' : 'school')
       : depth < 180 ? (h < 0.25 ? 'shark' : h < 0.6 ? 'jelly' : 'school')
@@ -778,6 +964,7 @@ function draw(tms) {
   const t = tms / 1000;
   const mine = me();
   glow = [];
+  hot = [];
 
   // Smooth depths and camera
   for (const p of S.players) {
@@ -790,7 +977,14 @@ function draw(tms) {
   const topDepth = cam - DY / PPM;
   const surfaceY = yOf(0);
   const n = S.players.length;
-  const xOf = (i) => Math.round(W * 0.16 + ((i + 0.5) * W * 0.68) / n);
+  const xs = S.players.map((p, i) => {
+    const d = disp.get(p.id), wl = wallAt(d + 2, 0), wr = wallAt(d + 2, 1);
+    const want = wl + 16 + ((i + 0.5) * (W - wl - wr - 32)) / n;
+    const x = dispX.has(p.id) ? dispX.get(p.id) + (want - dispX.get(p.id)) * 0.08 : want;
+    dispX.set(p.id, x);
+    return Math.round(x);
+  });
+  const xOf = (i) => xs[i];
   const mineX = mine ? xOf(S.players.indexOf(mine)) : W / 2;
 
   // Sky and sea
@@ -814,6 +1008,7 @@ function draw(tms) {
     px(bx + 20, surfaceY - 16 + bob, 22, 2, '#d94f3d');
     for (let x = 0; x < W; x += 4) if (Math.sin(x * 0.3 + t * 3) > 0) px(x, surfaceY, 3, 1, '#e9f6ff');
   }
+  drawRidges(t, DY);
   // Light shafts near the surface
   if (cam < 110) {
     ctx.fillStyle = `rgba(255,255,220,${0.07 * (1 - cam / 110)})`;
@@ -832,13 +1027,15 @@ function draw(tms) {
   }
 
   drawLandmarks(t, yOf, mineX);
+  drawCreatures(t, yOf, topDepth);
 
   // Rock walls with growth that changes on the way down
   for (let y = Math.max(0, surfaceY) & ~1; y < H; y += 2) {
     const depth = cam + (y - DY) / PPM;
     const wl = wallAt(depth, 0), wr = wallAt(depth, 1);
-    if (wl) { px(0, y, wl, 2, rockColor(depth, 0.8 + 0.3 * hash(Math.floor(depth * 0.5)))); px(wl - 1, y, 1, 2, rockColor(depth, 1.35)); }
-    if (wr) { px(W - wr, y, wr, 2, rockColor(depth, 0.8 + 0.3 * hash(Math.floor(depth * 0.5) + 9))); px(W - wr, y, 1, 2, rockColor(depth, 1.35)); }
+    const sand = depth >= FLOOR && depth < FLOOR + 3 ? (depth < FLOOR + 1 ? '#8f8a6a' : '#5f6052') : null;
+    if (wl) { px(0, y, wl, 2, sand || rockColor(depth, 0.8 + 0.3 * hash(Math.floor(depth * 0.5)))); px(wl - 1, y, 1, 2, rockColor(depth, 1.35)); }
+    if (wr) { px(W - wr, y, wr, 2, sand || rockColor(depth, 0.8 + 0.3 * hash(Math.floor(depth * 0.5) + 9))); px(W - wr, y, 1, 2, rockColor(depth, 1.35)); }
   }
   for (let k = Math.max(1, Math.floor(topDepth / 9)); ; k++) {
     const depth = k * 9 + hash(k + 40) * 5;
@@ -855,7 +1052,25 @@ function draw(tms) {
     } else if (h < 0.6) crystal(edge + inward * 3, y, depth > 380 ? ['#ff5df0', '#ff7a5d'][k % 2] : ['#6dfff0', '#7b9dff', '#b07bff'][k % 3], t, k);
   }
 
-  drawCreatures(t, yOf, topDepth);
+
+  // Treasure chests: tap one for bonus depth
+  const reach = (H / PPM) + 20;
+  for (const c of S.chests || []) {
+    if (c.big || Math.abs(c.d - cam) > reach) continue;
+    const wl = wallAt(c.d, 0), wr = wallAt(c.d, 1);
+    const cx = Math.round(wl + 12 + c.x * (W - wl - wr - 24));
+    const cy = yOf(c.d) + Math.round(Math.sin(t * 2 + c.id) * 2);
+    const taken = S.got.includes(c.id);
+    if (!taken) hot.push({ id: c.id, x: cx, y: cy });
+    glow.push(() => {
+      if (taken) ctx.globalAlpha = 0.45;
+      chest(cx, cy, c.gold, taken);
+      ctx.globalAlpha = 1;
+      if (taken) return;
+      for (let i = 0; i < 3; i++) if (Math.sin(t * 5 + i * 2.3 + c.id) > 0.2) px(cx - 8 + hash(i + c.id) * 16, cy - 16 + hash(i + c.id + 5) * 10, 1, 1, '#fff38a');
+      if (c.id <= 2 && Math.sin(t * 6) > -0.3) drawTextC('TAP!', cx, cy - 20, '#ffd23f'); // teach it on the first couple
+    });
+  }
 
   // Depth ruler and personal best
   for (let d = Math.max(0, Math.ceil(topDepth / 25) * 25); yOf(d) < H; d += 25) {
@@ -878,7 +1093,7 @@ function draw(tms) {
     const y = yOf(disp.get(p.id)) + Math.round(Math.sin(t * 2.2 + i * 1.7) * 1.5);
     const top = Math.max(surfaceY, 0);
     ctx.fillStyle = 'rgba(233,246,255,0.18)'; // air line back to the boat
-    if (y > top) for (let yy = top; yy < y - 2; yy += 3) ctx.fillRect(x - 4, yy, 1, 2);
+    if (y > top && disp.get(p.id) < FLOOR) for (let yy = top; yy < y - 2; yy += 3) ctx.fillRect(x - 4, yy, 1, 2);
     if (y < -20 || y > H + 20) {
       const up = y < 0;
       labels.push(() => {
