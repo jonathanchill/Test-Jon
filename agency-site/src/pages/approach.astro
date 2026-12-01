@@ -7,8 +7,8 @@ import Faq from '@/components/Faq.astro';
 const models = [
   { name: 'Fixed-price sprint', who: 'For proving an idea fast', price: '10-Day AI Sprint £8,995', includes: ['Senior team only', 'Working prototype on your data', '10 dev days, 2 design, 2 PM', 'Go / no-go decision at the end'], cta: 'Book a sprint' },
   { name: 'Bespoke project', who: 'Anything outside a package', price: 'Fixed price to scope', includes: ['We scope it with you, then quote a fixed price', 'Milestone billing tied to demos', 'Change control you can see', 'Warranty period after launch'], cta: 'Scope a project' },
-  { name: 'Retained team', who: 'For an ongoing roadmap', price: 'Day-rate bands £XXX to £X,XXX', includes: ['Dedicated squad, monthly rolling', 'Published day rates by role', 'Monthly outcome reporting', 'Hand over to in-house whenever you choose'], cta: 'Build a team' },
-  { name: 'Support retainer', who: 'For keeping things secure and current', price: 'From £XXX / month', includes: ['Security patches and dependency updates', 'Monitoring and incident response', 'Small changes bank', 'Quarterly health review'], cta: 'Get supported' },
+  { name: 'Retained team', who: 'For an ongoing roadmap', price: 'Day rates on enquiry', includes: ['Dedicated squad, monthly rolling', 'Day rates agreed up front, by role', 'Monthly outcome reporting', 'Hand over to in-house whenever you choose'], cta: 'Build a team' },
+  { name: 'Support retainer', who: 'For keeping things secure and current', price: 'From £1,995 / month', includes: ['Security patches and dependency updates', 'Monitoring and incident response', 'Small changes bank', 'Quarterly health review'], cta: 'Get supported' },
 ];
 const principles = [
   ['A number before a line of code', 'Every engagement starts by agreeing the metric that will tell us it worked.'],
@@ -33,7 +33,7 @@ const principles = [
         </div>
       ))}
     </div>
-    <p class="mt-6 text-sm text-muted">Prices shown are placeholders pending final rate card. All prices exclude VAT.</p>
+    <p class="mt-6 text-sm text-muted">All prices exclude VAT.</p>
   </Section>
   <Section dark eyebrow="Principles" title="Six things we do on every project.">
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
