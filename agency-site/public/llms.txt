@@ -17,6 +17,10 @@
 
 - [About and founders](/about)
 
+## Sectors
+
+- [Financial Services](/sectors/financial-services), [Healthcare & Life Sciences](/sectors/healthcare-life-sciences), [Retail & Consumer](/sectors/retail-consumer), [Media & Entertainment](/sectors/media-entertainment), [Professional Services](/sectors/professional-services), [Property & Construction](/sectors/property-construction), [Charities & Public Sector](/sectors/charities-public-sector)
+
 ## Proof
 
 - [Work](/work): case studies
