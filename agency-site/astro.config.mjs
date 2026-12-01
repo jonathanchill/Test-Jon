@@ -8,7 +8,7 @@ const site = process.env.PUBLIC_SITE_URL || 'https://aretiv.com';
 export default defineConfig({
   site,
   trailingSlash: 'never',
-  integrations: [sitemap({ filter: (page) => !page.includes('/thanks') && !page.includes('/appointment-thanks') && !page.includes('/404') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/thanks') && !page.includes('/appointment-thanks') && !page.includes('/404') && !page.includes('/mock') })],
   vite: { plugins: [tailwindcss()] },
   build: { format: 'file' },
   prefetch: { prefetchAll: true },

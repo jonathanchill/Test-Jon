@@ -1,0 +1,109 @@
+---
+/**
+ * Design-direction mock-ups. Not linked anywhere and excluded from the sitemap.
+ * ?v=1 photo hero · ?v=2 editorial type · ?v=3 one accent · ?v=4 inverted
+ */
+import Base from '@/layouts/Base.astro';
+import Section from '@/components/Section.astro';
+import FeatureCards from '@/components/FeatureCards.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import ClientStrip from '@/components/ClientStrip.astro';
+import Impact from '@/components/Impact.astro';
+import { testimonials } from '@/data/testimonials';
+---
+<Base title="Design mock-ups" description="Internal design direction mock-ups." noindex>
+  <div id="mock" class="mock">
+    <!-- V1: photo hero -->
+    <section class="v1 hero-photo relative overflow-hidden">
+      <div class="container-x grid items-center gap-10 py-14 lg:grid-cols-12 lg:py-20">
+        <div class="lg:col-span-6">
+          <p class="eyebrow">AI systems · automation · Guildford, Surrey</p>
+          <h1 class="mt-4 text-display-xl font-bold leading-[0.95]">Less admin. Lower costs. <span class="accent">AI built by real developers.</span></h1>
+          <p class="mt-7 max-w-xl text-xl leading-relaxed text-ink/75">We are a Guildford studio of real developers who design, build and look after AI-driven systems, processes and products for established businesses. Packaged or bespoke, at a fixed price.</p>
+          <div class="mt-9 flex flex-wrap gap-3"><a href="/contact" class="btn-primary">Book a 30-minute call</a><a href="/ai-readiness" class="btn-outline">Take the AI readiness scorecard</a></div>
+        </div>
+        <figure class="lg:col-span-6">
+          <div class="relative overflow-hidden rounded-[1.75rem] border border-line"><img src="/mock/studio.webp" alt="Jonathan and Ewald at the Guildford studio" width="1200" height="896" class="block h-auto w-full object-cover" /><span class="absolute left-4 top-4 rounded-full bg-ember px-3 py-1 text-xs font-semibold text-white">Placeholder for real studio photo</span></div>
+          <figcaption class="mt-3 flex items-center gap-3 text-sm text-muted"><span class="h-3 w-3 bg-signal"></span>Jonathan Hill and Ewald Weizenbauer, founders. 2 Guildford Park Road.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <ClientStrip />
+    <section class="container-x py-14"><Impact /></section>
+    <Section eyebrow="Why us" title="Three promises most agencies will not put in writing."><FeatureCards /></Section>
+    <Section eyebrow="Kind words" title="What clients say."><Testimonials /></Section>
+    <CtaBand />
+  </div>
+</Base>
+<style is:global>
+  /* ---------- V2: editorial typography ---------- */
+  .v2 h1, .v2 h2, .v2 h3, .v2 .font-display { font-family: "Instrument Serif", Georgia, "Times New Roman", serif !important; font-weight: 400 !important; letter-spacing: -0.01em; }
+  .v2 h1 { font-size: clamp(3rem, 7vw, 6.2rem) !important; line-height: 0.98 !important; }
+  .v2 .accent { font-style: italic; }
+  .v2 .card, .v2 .rounded-3xl, .v2 .rounded-\[2\.5rem\], .v2 .rounded-\[2rem\], .v2 .rounded-\[1\.75rem\], .v2 .rounded-2xl { border-radius: 4px !important; }
+  .v2 .card { background: transparent !important; border-left: 0; border-right: 0; border-top: 1px solid var(--color-ink); border-bottom: 0; border-color: var(--color-ink) !important; padding-left: 0; padding-right: 0; }
+  .v2 .eyebrow { color: var(--color-ink); }
+  .v2 .eyebrow::before { content: "— "; }
+  .v2 .btn-primary, .v2 .btn-outline, .v2 .btn-light { border-radius: 2px !important; }
+  .v2 .hero-photo img { border-radius: 4px; }
+  /* ---------- V3: one accent, used hard ---------- */
+  .v3 .blobs { display: none; }
+  .v3 .accent { color: var(--color-ink); background: linear-gradient(transparent 62%, var(--color-signal) 62%, var(--color-signal) 92%, transparent 92%); padding: 0 .06em; }
+  .v3 .bg-mint, .v3 [class*="bg-mint"] { background: var(--color-signal) !important; color: #fff !important; }
+  .v3 .text-mint { color: #fff !important; }
+  .v3 .bg-ember { background: var(--color-ink) !important; }
+  .v3 .card { border-radius: 0 !important; border: 1px solid var(--color-ink) !important; background: #fff !important; box-shadow: 6px 6px 0 var(--color-signal); }
+  .v3 .btn-primary { background: var(--color-signal); border-radius: 0; }
+  .v3 .btn-outline { border-radius: 0; border-color: var(--color-ink); }
+  .v3 .rounded-\[2\.5rem\] { border-radius: 0 !important; }
+  .v3 .hero-photo img, .v3 .hero-photo .rounded-\[1\.75rem\] { border-radius: 0 !important; }
+  .v3 .hero-photo { background: #fff; }
+  .v3 .ember-stat { background: var(--color-signal); }
+  /* ---------- V4: inverted ---------- */
+  .v4, .v4 body { background: #0b0f1a; color: #f6f3ee; }
+  .v4 .hero-photo, .v4 section, .v4 .bg-paper-deep { background: #0b0f1a !important; color: #f6f3ee; }
+  .v4 .text-ink\/75, .v4 .text-ink\/70, .v4 .text-ink\/80, .v4 .text-muted { color: rgba(246,243,238,.72) !important; }
+  .v4 .eyebrow { color: rgba(246,243,238,.55); }
+  .v4 .card { background: #121829 !important; border-color: rgba(246,243,238,.12) !important; color: #f6f3ee; }
+  .v4 .card h3, .v4 h1, .v4 h2, .v4 h3 { color: #f6f3ee; }
+  .v4 .bg-white\/60, .v4 .bg-white\/70, .v4 .bg-white\/80, .v4 .bg-white\/90, .v4 .bg-white { background: #121829 !important; color: #f6f3ee; }
+  .v4 .border-line { border-color: rgba(246,243,238,.14) !important; }
+  .v4 .btn-primary { background: var(--color-signal); color: #fff; }
+  .v4 .btn-outline { border-color: rgba(246,243,238,.4); color: #f6f3ee; }
+  .v4 .bg-ink { background: #121829 !important; }
+  .v4 .bg-paper, .v4 .bg-paper\/85 { background: #0b0f1a !important; }
+  .v4 header { background: rgba(11,15,26,.85) !important; border-color: rgba(246,243,238,.1) !important; color: #f6f3ee; }
+  .v4 header a, .v4 header .text-ink\/80 { color: rgba(246,243,238,.85) !important; }
+  .v4 header svg path, .v4 header svg rect:not([fill="#2b4bff"]) { fill: #f6f3ee; }
+  .v4 .bg-paper-deep { background: #121829 !important; }
+  .v4 .text-ink { color: #f6f3ee !important; }
+  .v4 .bg-\[linear-gradient\(135deg\,\#eef1ff\,\#dfe6ff_55\%\,\#f3f6ff\)\] { background: linear-gradient(135deg,#131a2e,#1a2340 55%,#131a2e) !important; }
+  .v4 .stat { background: #1a2340 !important; border-color: rgba(246,243,238,.1) !important; }
+  .v4 .brightness-0 { filter: brightness(0) invert(1); }
+  .v4 .grayscale { filter: grayscale(1) invert(1) brightness(1.6); }
+  .v4 .blobs { opacity: .25; }
+  /* ---------- V6: texture and detail ---------- */
+  .v6 { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), linear-gradient(to right, rgba(11,15,26,.045) 1px, transparent 1px); background-size: 200px 200px, calc(100% / 12) 100%; }
+  .v6 .blobs { display: none; }
+  .v6 section { position: relative; }
+  .v6 h2 { position: relative; padding-bottom: .4em; }
+  .v6 h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.5rem; height: 3px; background: var(--color-signal); }
+  .v6 .eyebrow { display: inline-flex; align-items: center; gap: .6em; }
+  .v6 .eyebrow::before { content: ""; width: 10px; height: 10px; background: var(--color-signal); }
+  .v6 .card { border-radius: 10px !important; border-color: rgba(11,15,26,.22) !important; box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(11,15,26,.06); }
+  .v6 .card::before { content: ""; position: absolute; left: 12px; top: 12px; width: 6px; height: 6px; background: var(--color-signal); }
+  .v6 .card { position: relative; }
+  .v6 .hero-photo .rounded-\[1\.75rem\] { border-radius: 10px !important; outline: 1px solid rgba(11,15,26,.25); outline-offset: 6px; }
+  .v6 .btn-primary, .v6 .btn-outline { border-radius: 6px !important; }
+  .v6 .rounded-\[2\.5rem\] { border-radius: 14px !important; }
+  .v6 .hero-photo h1 { position: relative; }
+  .v6 .hero-photo h1::before { content: "01"; position: absolute; left: -3.2rem; top: .35em; font: 600 .8rem ui-monospace, Menlo, monospace; color: var(--color-signal); letter-spacing: .15em; }
+  .v6 * { cursor: crosshair; }
+  .v6 a, .v6 button, .v6 a * { cursor: pointer; }
+</style>
+<script>
+  const v = new URLSearchParams(location.search).get('v');
+  if (v) { document.getElementById('mock')!.classList.add('v' + v); if (v === '4') document.documentElement.classList.add('v4'); }
+  if (v === '2') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap'; document.head.appendChild(l); }
+</script>
