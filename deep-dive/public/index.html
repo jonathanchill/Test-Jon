@@ -41,6 +41,10 @@
             <label for="mins">Round</label>
             <select id="mins"></select>
           </div>
+          <div class="row">
+            <label for="bots">Bot rivals</label>
+            <select id="bots"></select>
+          </div>
           <button id="start" class="btn primary">Dive!</button>
           <p id="waiting" class="hint">Waiting for the host to start…</p>
         </div>
@@ -59,9 +63,10 @@
         <div class="hud">
           <span id="hudDepth">0 m</span>
           <span id="hudZone">Sunlit Shallows</span>
-          <span id="hudTime">3:00</span>
+          <span class="hudright"><span id="hudTime">3:00</span><button id="fs" class="fsbtn" type="button" aria-label="Toggle full screen">⛶</button></span>
         </div>
         <canvas id="sea" width="320" height="180"></canvas>
+        <div id="dock" class="dock">
         <div id="toast" class="toast"></div>
         <div class="panels">
           <div id="mine" class="box qbox">
@@ -72,7 +77,8 @@
               <button class="btn primary" type="submit">Go</button>
             </form>
           </div>
-          <div id="steals" class="steals"></div>
+          <div id="steals" class="steals tabs"></div>
+        </div>
         </div>
       </section>
 
@@ -80,6 +86,7 @@
       <section id="over" class="screen" hidden>
         <h2>Surface!</h2>
         <ol id="results" class="results"></ol>
+        <p id="overExtra" class="hint"></p>
         <button id="again" class="btn primary">Dive again</button>
         <button id="toLobby" class="btn">Back to lobby</button>
         <p id="overWait" class="hint">Waiting for the host…</p>

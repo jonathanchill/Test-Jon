@@ -26,6 +26,9 @@ const BAD_STEAL_LOSS = 5; // metres lost for a wrong steal attempt
 const LEVEL_EVERY = 50; // difficulty rises every this many metres
 const COLORS = ['#ff5d5d', '#ffd23f', '#6dff8f', '#ff8be0', '#ff9a3c'];
 const ROUND_MINUTES = [2, 3, 5];
+const MAX_BOTS = 3;
+const BOT_NAMES = ['Coral', 'Finn', 'Squidge'];
+const BOT_WS = { readyState: 0, send() {} }; // bots have no socket; send() skips them
 
 const rooms = new Map();
 
@@ -61,6 +64,8 @@ function snapshot(room, viewer) {
     host: room.players[0]?.id,
     pack: room.pack,
     mins: room.mins,
+    bots: room.bots,
+    maxBots: MAX_BOTS,
     packs: PACKS,
     minuteOptions: ROUND_MINUTES,
     endAt: room.endAt,
@@ -70,6 +75,7 @@ function snapshot(room, viewer) {
       const visible = q && (p === viewer || now >= q.stealAt);
       return {
         id: p.id,
+        bot: !!p.bot,
         name: p.name,
         color: p.color,
         depth: p.depth,
@@ -90,7 +96,49 @@ function snapshot(room, viewer) {
 }
 
 function sync(room) {
-  for (const p of room.players) send(p.ws, snapshot(room, p));
+  for (const p of room.players) if (!p.bot) send(p.ws, snapshot(room, p));
+}
+
+/** Keep the requested number of bot rivals in the party, never pushing it past the player limit. */
+function syncBots(room) {
+  const humans = room.players.filter((p) => !p.bot);
+  const bots = room.players.filter((p) => p.bot);
+  const want = Math.min(room.bots, MAX_PLAYERS - humans.length);
+  bots.length = Math.min(bots.length, want);
+  while (bots.length < want) {
+    const taken = [...humans, ...bots];
+    bots.push({
+      id: 'b' + nextId++, bot: true, ws: BOT_WS, room,
+      name: BOT_NAMES.find((n) => !taken.some((p) => p.name === n)),
+      color: COLORS.find((c) => !taken.some((p) => p.color === c)),
+      depth: 0, streak: 0, stats: { correct: 0, steals: 0, stolen: 0 }, q: null,
+    });
+  }
+  room.players = [...humans, ...bots];
+}
+
+function botAnswer(ownerId, q) {
+  if (q.kind !== 'text') return { owner: ownerId, qid: q.id, choice: q.answer };
+  // Bots answer like the crowd: popular answers most of the time, the odd rare one
+  let r = Math.random() * q.entries.reduce((sum, e) => sum + e.count, 0);
+  const entry = q.entries.find((e) => (r -= e.count) < 0) || q.entries[0];
+  return { owner: ownerId, qid: q.id, text: entry.label };
+}
+
+/** One decision step for a bot: maybe answer its own question, maybe steal an open one from a human. */
+function botAct(room, bot, now) {
+  const q = bot.q;
+  if (q) {
+    // Decided once per question: when it answers, or whether it dithers and leaves it open to steal
+    q.plan ??= { at: q.bornAt + 2500 + Math.random() * (q.expireAt - q.bornAt - 2500), hit: Math.random() < 0.75 };
+    if (q.plan.hit && now >= q.plan.at) return handleAnswer(room, bot, botAnswer(bot.id, q));
+  }
+  for (const owner of room.players) {
+    const oq = owner.q;
+    if (owner.bot || !oq || now < oq.stealAt || oq.locked.has(bot.id)) continue;
+    const plan = ((oq.botPlans ??= {})[bot.id] ??= { at: now + 2000 + Math.random() * 5000, go: Math.random() < 0.25 });
+    if (plan.go && now >= plan.at) return handleAnswer(room, bot, botAnswer(owner.id, oq));
+  }
 }
 
 function newQuestion(room, p) {
@@ -180,7 +228,7 @@ function handleTyped(room, player, owner, q, text, now) {
   if (!mine && now < q.stealAt) return;
   const hit = judge(q, text);
   if (!hit) {
-    recordSuggestion(q, text);
+    if (!player.bot) recordSuggestion(q, text);
     if (mine) {
       // Typing is error-prone, so the owner may keep trying; it only costs the streak and time.
       owner.streak = 0;
@@ -193,7 +241,7 @@ function handleTyped(room, player, owner, q, text, now) {
     return;
   }
   const rarity = { tier: hit.tier, pct: hit.pct, label: hit.entry.label };
-  recordPick(q, hit.entry);
+  if (!player.bot) recordPick(q, hit.entry); // only real players shape the crowd counts
   if (mine) {
     const gain = hit.gain + Math.min(owner.streak, STREAK_CAP);
     owner.depth += gain;
@@ -220,6 +268,7 @@ function tick() {
       sync(room);
       continue;
     }
+    for (const p of room.players) if (p.bot) botAct(room, p, now);
     for (const p of room.players) {
       if (p.q && now >= p.q.expireAt) {
         p.streak = 0;
@@ -242,8 +291,9 @@ function leave(player) {
   if (!room) return;
   player.room = null;
   room.players = room.players.filter((p) => p !== player);
-  if (!room.players.length) rooms.delete(room.code);
-  else sync(room);
+  if (!room.players.some((p) => !p.bot)) return void rooms.delete(room.code);
+  if (room.phase !== 'play') syncBots(room);
+  sync(room);
 }
 
 let nextId = 1;
@@ -256,14 +306,15 @@ function onMessage(player, msg) {
       if (room) return;
       let target;
       if (msg.t === 'create') {
-        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'rarity', mins: 3, qseq: 0, used: new Set(), endAt: 0 };
+        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'rarity', mins: 3, bots: 1, qseq: 0, used: new Set(), endAt: 0 };
         rooms.set(target.code, target);
       } else {
         target = rooms.get(String(msg.code ?? '').toUpperCase().trim());
         if (!target) return send(player.ws, { t: 'error', msg: 'No party with that code.' });
         if (target.phase === 'play') return send(player.ws, { t: 'error', msg: 'That party is mid-dive. Join when the round ends.' });
-        if (target.players.length >= MAX_PLAYERS) return send(player.ws, { t: 'error', msg: `That party is full (${MAX_PLAYERS} max).` });
+        if (target.players.filter((p) => !p.bot).length >= MAX_PLAYERS) return send(player.ws, { t: 'error', msg: `That party is full (${MAX_PLAYERS} max).` });
       }
+      target.players = target.players.filter((p) => !p.bot); // bots step aside, then refill the free slots
       player.name = cleanName(msg.name);
       player.color = COLORS.find((c) => !target.players.some((p) => p.color === c));
       player.depth = 0;
@@ -272,6 +323,7 @@ function onMessage(player, msg) {
       player.q = null;
       player.room = target;
       target.players.push(player);
+      syncBots(target);
       sync(target);
       return;
     }
@@ -279,6 +331,8 @@ function onMessage(player, msg) {
       if (!room || room.players[0] !== player || room.phase === 'play') return;
       if (PACKS.includes(msg.pack)) room.pack = msg.pack;
       if (ROUND_MINUTES.includes(msg.mins)) room.mins = msg.mins;
+      if (Number.isInteger(msg.bots) && msg.bots >= 0 && msg.bots <= MAX_BOTS) room.bots = msg.bots;
+      syncBots(room);
       return sync(room);
     case 'start':
       if (!room || room.players[0] !== player || room.phase === 'play') return;

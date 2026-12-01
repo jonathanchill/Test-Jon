@@ -41,9 +41,14 @@ Answers that were not on the list are collected in the same file under `suggesti
 
 `questions.js` also holds generated maths, a trivia bank, a mix of the two, and a French pack built from the flashcards in `../content/units` (offered only when that folder exists). To add trivia, append rows to `TRIVIA` as `[question, correct, wrong, wrong, wrong]`.
 
-## Phones
+## The dive
 
-Below 720 px wide the game fits one screen with no scrolling: the sea on top, a tab per player, and one question panel. A rival's tab lights up when their question opens; tap it to answer theirs, and the panel returns to your own question afterwards. Typed questions use the same tab layout on every screen size so there is only ever one text box.
+The sea fills the whole window and the question panel floats over it, on phones and desktops alike. Each player has a tab; a rival's tab lights up when their question opens, and tapping it lets you answer theirs.
+
+- **Zones:** Sunlit Shallows, Twilight Reef (80 m), Midnight Waters (180 m), The Abyss (300 m) and the Hadal Trench (450 m), each with its own sea life. Below about 130 m it gets dark and every diver carries a lamp.
+- **Discoveries:** eight landmarks from the Coral Garden at 40 m to The Leviathan at 520 m. The results screen lists the ones you reached.
+- **Personal best:** your deepest dive per pack and round length is kept in the browser and drawn as a line to beat.
+- **Bot rivals:** the host can add up to three bots in the lobby (one by default), so the stealing works when you play alone. Bots answer like the crowd, sometimes dither so you can steal from them, and sometimes steal from you. Their answers do not count towards the crowd rarity data.
 
 ## Layout
 
