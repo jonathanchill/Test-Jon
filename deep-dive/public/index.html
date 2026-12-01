@@ -47,7 +47,8 @@
         <div class="box rules">
           <b>How it works</b>
           <p>Everyone gets their own question. A right answer sends you deeper, and a streak sends you deeper still.</p>
-          <p>Take too long, or get it wrong, and your question opens up: anyone in the party can <b>steal</b> it. A wrong steal costs you 5 m.</p>
+          <p>In <b>Rare answers</b> you type anything that fits the prompt. The fewer divers who give your answer, the deeper it takes you: common 6 m, uncommon 10 m, rare 15 m, legendary 22 m.</p>
+          <p>Take too long and your question opens up: anyone in the party can <b>steal</b> it. A wrong steal costs you 5 m.</p>
           <p>Deepest diver when the clock runs out wins.</p>
         </div>
         <button id="leave" class="btn small">Leave party</button>
@@ -63,7 +64,14 @@
         <canvas id="sea" width="320" height="180"></canvas>
         <div id="toast" class="toast"></div>
         <div class="panels">
-          <div id="mine" class="box qbox"></div>
+          <div id="mine" class="box qbox">
+            <div id="mineBody"></div>
+            <!-- Kept in the page between questions so a phone keyboard stays open -->
+            <form id="typeForm" class="typeform" hidden autocomplete="off">
+              <input id="typed" maxlength="60" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type an answer…" aria-label="Your answer" />
+              <button class="btn primary" type="submit">Go</button>
+            </form>
+          </div>
           <div id="steals" class="steals"></div>
         </div>
       </section>

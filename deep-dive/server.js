@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { makeQuestion, PACKS } from './questions.js';
+import { makeQuestion, PACKS, judge, recordPick, recordSuggestion, rarest } from './questions.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -15,6 +15,8 @@ const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
 const MAX_PLAYERS = 5;
 const SOLO_MS = 6000; // the owner has the question to themselves for this long
 const QUESTION_MS = 13000; // total life of a question; after SOLO_MS anyone can steal it
+const TYPED_SOLO_MS = 10000; // typed (rare answers) questions get longer: time alone...
+const TYPED_QUESTION_MS = 20000; // ...and in total
 const WRONG_OPEN_MS = 5000; // an owner's wrong answer opens it for stealing for this long
 const BASE_GAIN = 10; // metres for a correct answer
 const STREAK_GAIN = 2; // extra metres per streak step...
@@ -78,6 +80,7 @@ function snapshot(room, viewer) {
           bornAt: q.bornAt,
           stealAt: q.stealAt,
           expireAt: q.expireAt,
+          kind: q.kind || 'choice',
           locked: q.locked.has(viewer.id),
           ...(visible ? { text: q.text, choices: q.choices } : {}),
         },
@@ -94,12 +97,14 @@ function newQuestion(room, p) {
   const now = Date.now();
   const solo = room.players.length < 2;
   const q = makeQuestion(room.pack, Math.floor(p.depth / LEVEL_EVERY), room.used);
+  const typed = q.kind === 'text';
+  const life = typed ? TYPED_QUESTION_MS : QUESTION_MS;
   p.q = {
     ...q,
     id: ++room.qseq,
     bornAt: now,
-    stealAt: solo ? now + QUESTION_MS : now + SOLO_MS,
-    expireAt: now + QUESTION_MS,
+    stealAt: now + (solo ? life : typed ? TYPED_SOLO_MS : SOLO_MS),
+    expireAt: now + life,
     locked: new Set(),
   };
 }
@@ -123,6 +128,10 @@ function handleAnswer(room, player, msg) {
   const q = owner?.q;
   if (!q || q.id !== msg.qid || q.locked.has(player.id)) return;
   const now = Date.now();
+  if (q.kind === 'text') {
+    handleTyped(room, player, owner, q, String(msg.text ?? '').slice(0, 60), now);
+    return sync(room);
+  }
   const right = msg.choice === q.answer;
   const answer = q.choices[q.answer];
 
@@ -165,6 +174,42 @@ function handleAnswer(room, player, msg) {
   sync(room);
 }
 
+/** Rare-answers questions: any listed answer counts, and rarer ones are worth more depth. */
+function handleTyped(room, player, owner, q, text, now) {
+  const mine = player === owner;
+  if (!mine && now < q.stealAt) return;
+  const hit = judge(q, text);
+  if (!hit) {
+    recordSuggestion(q, text);
+    if (mine) {
+      // Typing is error-prone, so the owner may keep trying; it only costs the streak and time.
+      owner.streak = 0;
+      send(player.ws, { t: 'fx', kind: 'nope', text });
+    } else {
+      player.depth = Math.max(0, player.depth - BAD_STEAL_LOSS);
+      q.locked.add(player.id);
+      broadcast(room, { t: 'fx', kind: 'badsteal', by: player.id, owner: owner.id, loss: BAD_STEAL_LOSS });
+    }
+    return;
+  }
+  const rarity = { tier: hit.tier, pct: hit.pct, label: hit.entry.label };
+  recordPick(q, hit.entry);
+  if (mine) {
+    const gain = hit.gain + Math.min(owner.streak, STREAK_CAP);
+    owner.depth += gain;
+    owner.streak++;
+    owner.stats.correct++;
+    broadcast(room, { t: 'fx', kind: 'correct', by: owner.id, gain, ...rarity });
+  } else {
+    player.depth += hit.gain;
+    player.stats.steals++;
+    owner.stats.stolen++;
+    owner.streak = 0;
+    broadcast(room, { t: 'fx', kind: 'steal', by: player.id, owner: owner.id, gain: hit.gain, answer: hit.entry.label, ...rarity });
+  }
+  newQuestion(room, owner);
+}
+
 function tick() {
   const now = Date.now();
   for (const room of rooms.values()) {
@@ -179,7 +224,9 @@ function tick() {
       if (p.q && now >= p.q.expireAt) {
         p.streak = 0;
         broadcast(room, {
-          t: 'fx', kind: 'miss', owner: p.id, answer: p.q.choices[p.q.answer],
+          t: 'fx', kind: 'miss', owner: p.id,
+          answer: p.q.kind === 'text' ? rarest(p.q) : p.q.choices[p.q.answer],
+          typed: p.q.kind === 'text',
           reason: p.q.locked.has(p.id) ? 'wrong' : 'timeout',
         });
         newQuestion(room, p);
@@ -209,7 +256,7 @@ function onMessage(player, msg) {
       if (room) return;
       let target;
       if (msg.t === 'create') {
-        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'mixed', mins: 3, qseq: 0, used: new Set(), endAt: 0 };
+        target = { code: makeCode(), phase: 'lobby', players: [], pack: 'rarity', mins: 3, qseq: 0, used: new Set(), endAt: 0 };
         rooms.set(target.code, target);
       } else {
         target = rooms.get(String(msg.code ?? '').toUpperCase().trim());

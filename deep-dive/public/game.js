@@ -10,7 +10,7 @@ const ZONES = [
   [450, 'The Abyss'],
   [700, 'Hadal Trench'],
 ];
-const PACK_NAMES = { mixed: 'Maths + trivia', maths: 'Maths', trivia: 'Trivia', french: 'French' };
+const PACK_NAMES = { rarity: 'Rare answers', mixed: 'Maths + trivia', maths: 'Maths', trivia: 'Trivia', french: 'French' };
 
 let ws = null;
 let S = null; // latest server state
@@ -153,6 +153,7 @@ function onState(msg) {
       disp.clear();
       floaters.length = 0;
       uiSig = '';
+      selected = null;
       toast('Dive! Dive! Dive!', 'good');
     }
     if (S.phase === 'over') beep(523, 0.12), setTimeout(() => beep(784, 0.25), 130);
@@ -164,36 +165,94 @@ function onState(msg) {
 }
 
 let uiSig = '';
+// Phones get one question panel plus a row of tabs (you + each rival) instead of a card per rival.
+const compactMq = matchMedia('(max-width: 720px)');
+compactMq.addEventListener('change', () => {
+  uiSig = '';
+  if (S && S.phase === 'play') renderQuestions();
+});
+let selected = null; // phones: id of the rival whose question fills the panel (null = my own)
+let selectedQ = 0;
+let guardUntil = 0; // ignore taps briefly after the panel swaps by itself, so a steal tap can't hit my own answers
+
+function select(pid) {
+  const p = S.players.find((x) => x.id === pid);
+  selected = p && p.id !== S.you ? p.id : null;
+  selectedQ = selected ? p.q.id : 0;
+  renderQuestions();
+}
+
 /** Rebuild the question panels only when something structural changes, so taps are never swallowed. */
 function renderQuestions() {
   const now = serverNow();
-  const sig = S.players
+  const typedMode = S.pack === 'rarity';
+  const compact = compactMq.matches || typedMode; // typed questions always use one panel + tabs: one input to type in
+  if (selected) {
+    const p = S.players.find((x) => x.id === selected);
+    if (!compact || !p?.q?.text || p.q.locked || p.q.id !== selectedQ) {
+      selected = null;
+      guardUntil = performance.now() + 400;
+    }
+  }
+  const sig = (compact ? 'c' : 'w') + selected + S.players
     .map((p) => (p.q ? `${p.id}:${p.q.id}:${p.q.locked ? 1 : 0}:${p.q.text ? 1 : 0}:${now >= p.q.stealAt ? 1 : 0}` : p.id))
     .join('|');
   if (sig === uiSig) return;
   uiSig = sig;
 
   const mine = me();
+  const multi = S.players.length > 1;
+  const target = selected ? S.players.find((x) => x.id === selected) : mine;
   const box = $('mine');
-  box.replaceChildren();
-  if (mine && mine.q) {
-    const q = mine.q;
-    const open = now >= q.stealAt && S.players.length > 1;
-    box.className = 'box qbox' + (open ? ' open' : '') + (q.locked ? ' lockedout' : '');
+  const body = $('mineBody');
+  body.replaceChildren();
+  $('game').classList.toggle('stack', compact);
+  const typing = !!target?.q && target.q.kind === 'text' && !target.q.locked;
+  $('typeForm').hidden = !typing;
+  if (typing && document.activeElement !== $('typed') && !compactMq.matches) $('typed').focus();
+  if (target && target.q) {
+    const q = target.q;
     const head = el('div', 'qhead');
-    head.append(
-      el('span', '', mine.streak > 1 ? `Your question · streak ×${mine.streak}` : 'Your question'),
-      el('span', 'status', q.locked ? 'Wrong! Up for grabs' : open ? 'Open to steal!' : ''),
-    );
-    box.append(head, timerEl(mine.id), el('p', 'qtext', q.text), answersEl(mine, true));
+    if (target === mine) {
+      const open = now >= q.stealAt && multi;
+      box.className = 'box qbox' + (open ? ' open' : '') + (q.locked ? ' lockedout' : '');
+      head.append(
+        el('span', '', mine.streak > 1 ? `Your question · streak ×${mine.streak}` : 'Your question'),
+        el('span', 'status', q.locked ? 'Wrong! Up for grabs' : open ? 'Open to steal!' : ''),
+      );
+    } else {
+      box.className = 'box qbox open';
+      head.append(el('span', 'status', `Stealing from ${target.name}`), el('span', '', q.kind === 'text' ? 'wrong −5 m' : '+10 m · wrong −5 m'));
+    }
+    body.append(head, timerEl(target.id), el('p', 'qtext', q.text));
+    if (q.choices) body.append(answersEl(target, target === mine));
   }
 
   const lane = $('steals');
   lane.replaceChildren();
+  lane.className = compact ? 'steals tabs' : 'steals';
+  lane.hidden = compact && !multi;
   for (const p of S.players) {
-    if (p.id === S.you || !p.q) continue;
+    if (!p.q) continue;
     const q = p.q;
-    const open = !!q.text && !q.locked;
+    const isMe = p.id === S.you;
+    const open = !isMe && !!q.text && !q.locked;
+    if (compact) {
+      const tab = el('button', 'tab' + (open ? ' open' : '') + ((selected || S.you) === p.id ? ' on' : ''));
+      const who = el('span', 'who');
+      who.append(swatch(p.color), el('span', 'nm', isMe ? 'You' : p.name));
+      tab.append(who, el('span', 'sub', isMe ? 'mine' : q.locked ? 'missed' : open ? 'steal!' : 'wait'), timerEl(p.id));
+      tab.disabled = !isMe && !open;
+      tab.onpointerdown = (e) => {
+        e.preventDefault();
+        if (!tab.disabled) select(p.id);
+      };
+      tab.onclick = () => select(p.id);
+      if (isMe) lane.prepend(tab);
+      else lane.append(tab);
+      continue;
+    }
+    if (isMe) continue;
     const card = el('div', 'box steal' + (open ? ' open' : ''));
     const who = el('div', 'who');
     who.append(swatch(p.color), el('span', '', p.name), el('span', 'badge', q.locked ? 'missed' : open ? 'steal it!' : 'answering'));
@@ -234,17 +293,40 @@ function answersEl(owner, own) {
 const sent = new Set();
 function answer(owner, choice) {
   const key = owner.q.id;
-  if (sent.has(key) || owner.q.locked) return;
+  if (sent.has(key) || owner.q.locked || performance.now() < guardUntil) return;
   sent.add(key);
   sendMsg({ t: 'answer', owner: owner.id, qid: owner.q.id, choice });
 }
 addEventListener('keydown', (e) => {
   const mine = me();
-  if (!S || S.phase !== 'play' || !mine?.q || e.target.tagName === 'INPUT') return;
+  if (!S || S.phase !== 'play' || !mine?.q?.choices || e.target.tagName === 'INPUT') return;
   const i = '1234'.indexOf(e.key);
   if (i >= 0 && i < mine.q.choices.length) answer(mine, i);
 });
 
+$('typeForm').onsubmit = (e) => {
+  e.preventDefault();
+  const input = $('typed');
+  const text = input.value.trim();
+  const target = selected ? S?.players.find((x) => x.id === selected) : me();
+  input.focus();
+  if (!text || !target?.q || target.q.kind !== 'text' || performance.now() < guardUntil) return;
+  sendMsg({ t: 'answer', owner: target.id, qid: target.q.id, text });
+  input.value = '';
+};
+
+// Phones: when the keyboard opens, shrink the game to the visible area so the question stays on screen.
+if (window.visualViewport) {
+  const fit = () => {
+    document.documentElement.style.setProperty('--vvh', `${visualViewport.height}px`);
+    if (S && S.phase === 'play' && compactMq.matches) scrollTo(0, 0);
+  };
+  visualViewport.addEventListener('resize', fit);
+  visualViewport.addEventListener('scroll', fit);
+  fit();
+}
+
+const TIER_COLORS = { COMMON: '#bcd9f5', UNCOMMON: '#6dff8f', RARE: '#5db8ff', LEGENDARY: '#ffd23f' };
 let toastTimer = 0;
 function toast(text, kind) {
   const t = $('toast');
@@ -260,23 +342,36 @@ function onFx(fx) {
   const mine = S.you;
   switch (fx.kind) {
     case 'correct':
-      floater(fx.by, `+${fx.gain}`, '#6dff8f');
-      if (fx.by === mine) toast(`Correct! +${fx.gain} m`, 'good'), beep(660, 0.07), setTimeout(() => beep(990, 0.1), 70);
+      floater(fx.by, fx.tier ? `+${fx.gain} ${fx.tier}` : `+${fx.gain}`, TIER_COLORS[fx.tier] || '#6dff8f');
+      if (fx.by === mine) {
+        toast(fx.tier ? `${fx.tier}! ${fx.label}: ${fx.pct}% say this. +${fx.gain} m` : `Correct! +${fx.gain} m`, 'good');
+        beep(660, 0.07);
+        setTimeout(() => beep(fx.tier === 'LEGENDARY' ? 1480 : fx.tier === 'RARE' ? 1175 : 990, 0.1), 70);
+      }
       break;
     case 'wrong':
       if (fx.owner === mine) toast('Wrong! Your question is up for grabs…', 'bad'), beep(160, 0.2);
       break;
+    case 'nope': {
+      toast(`“${fx.text}” is not on the list. Try another!`, 'bad');
+      beep(160, 0.12);
+      const f = $('typeForm');
+      f.classList.remove('shake');
+      void f.offsetWidth;
+      f.classList.add('shake');
+      break;
+    }
     case 'miss':
       if (fx.owner === mine) {
-        toast(`${fx.reason === 'timeout' ? 'Too slow!' : 'Wrong!'} It was ${fx.answer}.`, 'bad');
+        toast(fx.typed ? `Time's up! The rarest answer was ${fx.answer}.` : `${fx.reason === 'timeout' ? 'Too slow!' : 'Wrong!'} It was ${fx.answer}.`, 'bad');
         if (fx.reason === 'timeout') beep(160, 0.2);
       }
       break;
     case 'steal':
       floater(fx.by, `+${fx.gain} STEAL`, '#ff9a3c');
       floater(fx.owner, 'STOLEN!', '#ff5d5d');
-      if (fx.by === mine) toast(`Stolen from ${name(fx.owner)}! +${fx.gain} m`, 'steal'), beep(880, 0.06), setTimeout(() => beep(1320, 0.12), 60);
-      else if (fx.owner === mine) toast(`${name(fx.by)} stole your question! It was ${fx.answer}.`, 'bad'), beep(200, 0.25);
+      if (fx.by === mine) toast(fx.tier ? `Stolen from ${name(fx.owner)}! ${fx.tier}: ${fx.pct}% say ${fx.label}. +${fx.gain} m` : `Stolen from ${name(fx.owner)}! +${fx.gain} m`, 'steal'), beep(880, 0.06), setTimeout(() => beep(1320, 0.12), 60);
+      else if (fx.owner === mine) toast(fx.tier ? `${name(fx.by)} stole your question with ${fx.answer}!` : `${name(fx.by)} stole your question! It was ${fx.answer}.`, 'bad'), beep(200, 0.25);
       else toast(`${name(fx.by)} stole from ${name(fx.owner)}!`, 'steal');
       break;
     case 'badsteal':
@@ -311,9 +406,9 @@ function beep(freq, dur) {
 // ---------- Pixel renderer ----------
 const cv = $('sea');
 const ctx = cv.getContext('2d');
-const W = 320, H = 180;
+let W = 320, H = 180; // game pixels; phones use a narrower, taller view
 const PPM = 2; // pixels per metre
-const DIVER_Y = 74; // where my diver sits on screen
+let DIVER_Y = 74; // where my diver sits on screen
 const disp = new Map(); // player id -> smoothed depth
 const floaters = [];
 let cam = 0;
@@ -330,17 +425,17 @@ const FONT = {
   9: '111101111001110', '+': '000010111010000', '-': '000000111000000', '!': '010010010000010', '.': '000000000000010',
 };
 function textWidth(str) { return str.length * 4 - 1; }
-function drawText(str, x, y, color, shadow = true) {
+function drawText(str, x, y, color) {
   str = String(str).toUpperCase();
-  for (let pass = shadow ? 0 : 1; pass < 2; pass++) {
-    ctx.fillStyle = pass ? color : '#02091d';
-    const off = pass ? 0 : 1;
-    let cx = x;
-    for (const ch of str) {
-      const g = FONT[ch];
-      if (g) for (let i = 0; i < 15; i++) if (g[i] === '1') ctx.fillRect(cx + (i % 3) + off, y + ((i / 3) | 0) + off, 1, 1);
-      cx += 4;
-    }
+  // A dark plate keeps the tiny glyphs readable over the sea, the boat and other labels
+  ctx.fillStyle = 'rgba(2,9,29,0.6)';
+  ctx.fillRect(x - 1, y - 1, textWidth(str) + 2, 7);
+  ctx.fillStyle = color;
+  let cx = x;
+  for (const ch of str) {
+    const g = FONT[ch];
+    if (g) for (let i = 0; i < 15; i++) if (g[i] === '1') ctx.fillRect(cx + (i % 3), y + ((i / 3) | 0), 1, 1);
+    cx += 4;
   }
 }
 function drawTextC(str, cx, y, color) {
@@ -400,10 +495,17 @@ function floater(pid, text, color) {
   floaters.push({ pid, text, color, born: performance.now() });
 }
 
-/** Back the canvas with a whole-number multiple of 320x180 so every game pixel stays square and sharp. */
+/** Back the canvas with a whole-number multiple of the game resolution so every game pixel stays square and sharp. */
 function fitCanvas() {
-  const k = Math.max(1, Math.round((cv.clientWidth * (window.devicePixelRatio || 1)) / W));
-  if (cv.width !== W * k) {
+  const cw = cv.clientWidth, ch = cv.clientHeight;
+  if (!cw || !ch) return;
+  // k device pixels per game pixel; W then flexes a little so the backing store matches the screen exactly.
+  const dpr = window.devicePixelRatio || 1;
+  const k = Math.max(1, Math.round((cw * dpr) / (cw < 560 ? 180 : 320)));
+  W = Math.round((cw * dpr) / k);
+  H = Math.max(60, Math.round((ch * dpr) / k));
+  DIVER_Y = Math.round(H * 0.42);
+  if (cv.width !== W * k || cv.height !== H * k) {
     cv.width = W * k;
     cv.height = H * k;
   }
@@ -436,16 +538,17 @@ function draw(tms) {
   if (surfaceY > -30) {
     // Sun, boat and the waterline
     ctx.fillStyle = '#fff6d0';
-    ctx.fillRect(250, surfaceY - 34, 14, 14);
-    ctx.fillRect(248, surfaceY - 32, 18, 10);
+    ctx.fillRect(W - 70, surfaceY - 34, 14, 14);
+    ctx.fillRect(W - 72, surfaceY - 32, 18, 10);
     const bob = Math.round(Math.sin(t * 2) * 1);
     ctx.fillStyle = '#7a3b1d';
-    ctx.fillRect(130, surfaceY - 6 + bob, 60, 6);
-    ctx.fillRect(134, surfaceY + bob, 52, 2);
+    const bx = (W >> 1) - 30;
+    ctx.fillRect(bx, surfaceY - 6 + bob, 60, 6);
+    ctx.fillRect(bx + 4, surfaceY + bob, 52, 2);
     ctx.fillStyle = '#f4f1e6';
-    ctx.fillRect(150, surfaceY - 14 + bob, 22, 8);
+    ctx.fillRect(bx + 20, surfaceY - 14 + bob, 22, 8);
     ctx.fillStyle = '#d94f3d';
-    ctx.fillRect(150, surfaceY - 16 + bob, 22, 2);
+    ctx.fillRect(bx + 20, surfaceY - 16 + bob, 22, 2);
     ctx.fillStyle = '#e9f6ff';
     for (let x = 0; x < W; x += 4) if (Math.sin(x * 0.3 + t * 3) > 0) ctx.fillRect(x, surfaceY, 3, 1);
   }
@@ -453,7 +556,7 @@ function draw(tms) {
   if (cam < 120) {
     ctx.fillStyle = `rgba(255,255,220,${0.07 * (1 - cam / 120)})`;
     for (let i = 0; i < 5; i++) {
-      const x0 = 30 + i * 62 + Math.sin(t * 0.4 + i) * 6;
+      const x0 = W * (0.1 + i * 0.2) + Math.sin(t * 0.4 + i) * 6;
       for (let y = Math.max(surfaceY + 1, 0); y < H; y += 2) ctx.fillRect(Math.round(x0 - (y - surfaceY) * 0.25), y, 10, 2);
     }
   }
@@ -474,7 +577,8 @@ function draw(tms) {
     if (y < -12 || y > H + 4 || depth < 6) continue;
     const dir = hash(k + 7) > 0.5 ? 1 : -1;
     const speed = 6 + hash(k + 3) * 10;
-    const x = Math.round(((((hash(k + 11) * 400 + t * speed * dir) % 380) + 380) % 380) - 30);
+    const span = W + 60;
+    const x = Math.round(((((hash(k + 11) * 400 + t * speed * dir) % span) + span) % span) - 30);
     if (depth > 450 && k % 2 === 0) {
       const rows = dir > 0 ? ANGLER : ANGLER.map((r) => [...r].reverse().join(''));
       sprite(rows, x, y, { x: '#3b2a55', o: '#ffffff', w: '#e9f6ff', l: Math.sin(t * 5 + k) > -0.3 ? '#fff38a' : '#b39b2e' }, 2);
@@ -526,9 +630,11 @@ function draw(tms) {
         ctx.fillRect(x + 12 + Math.round(Math.sin(life * 9 + b) * 2), Math.round(by), b === 1 ? 2 : 1, b === 1 ? 2 : 1);
       }
     }
-    drawTextC(p.id === S.you ? `${p.name} ${Math.round(disp.get(p.id))}M` : p.name, x, y - 15, p.id === S.you ? '#ffffff' : p.color);
+    const label = p.id === S.you ? `${p.name} ${Math.round(disp.get(p.id))}M` : p.name;
+    const lx = Math.max(textWidth(label) / 2 + 1, Math.min(W - textWidth(label) / 2 - 1, x));
+    drawTextC(label, lx, y - 15 - (W < 300 && i % 2 ? 7 : 0), p.id === S.you ? '#ffffff' : p.color);
     // Steal marker over divers whose question is open
-    if (p.q && p.id !== S.you && p.q.text && !p.q.locked && Math.sin(t * 10) > 0) drawTextC('!', x, y - 23, '#ff9a3c');
+    if (p.q && p.id !== S.you && p.q.text && !p.q.locked && Math.sin(t * 10) > 0) drawTextC('!', x + 16, y - 4, '#ff9a3c');
   });
   // Floating score text
   for (let i = floaters.length - 1; i >= 0; i--) {
@@ -551,12 +657,11 @@ function draw(tms) {
   for (const p of S.players) {
     if (!p.q) continue;
     const total = p.q.expireAt - p.q.bornAt;
-    const bar = document.querySelector(`[data-timer="${p.id}"]`);
-    const mark = document.querySelector(`[data-mark="${p.id}"]`);
-    if (bar) bar.style.width = `${Math.max(0, Math.min(100, ((p.q.expireAt - now) / total) * 100))}%`;
-    if (mark) {
+    const pct = (v) => `${Math.max(0, Math.min(100, (v / total) * 100))}%`;
+    for (const bar of document.querySelectorAll(`[data-timer="${p.id}"]`)) bar.style.width = pct(p.q.expireAt - now);
+    for (const mark of document.querySelectorAll(`[data-mark="${p.id}"]`)) {
       mark.hidden = S.players.length < 2;
-      mark.style.left = `${Math.max(0, Math.min(100, ((p.q.expireAt - p.q.stealAt) / total) * 100))}%`;
+      mark.style.left = pct(p.q.expireAt - p.q.stealAt);
     }
   }
 }
