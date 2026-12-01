@@ -14,8 +14,8 @@ export const site = {
   description:
     'Guildford AI and digital product studio. We find where AI pays back, prove it in a fixed-price sprint, then build and run the software behind it.',
   email: 'hello@aretiv.com',
-  phone: '+44 (0)20 0000 0000',
-  phoneHref: 'tel:+442000000000',
+  phone: '+44 (0)1252 413954',
+  phoneHref: 'tel:+441252413954',
   addresses: [
     {
       label: 'Guildford studio',
