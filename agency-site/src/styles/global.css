@@ -17,7 +17,7 @@
   --font-display: "Display Placeholder", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --text-display-xl: clamp(2.75rem, 7vw, 6rem);
+  --text-display-xl: clamp(2.34rem, 5.95vw, 5.1rem);
   --text-display-lg: clamp(2.25rem, 5vw, 4rem);
   --text-display-md: clamp(1.75rem, 3.2vw, 2.5rem);
 }
