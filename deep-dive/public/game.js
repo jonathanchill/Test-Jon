@@ -406,26 +406,126 @@ function onFx(fx) {
   }
 }
 
-// ---------- Sound: tiny square-wave beeps ----------
+// ---------- Sound: square-wave beeps and a chiptune theme, all synthesised in the browser ----------
 let actx = null;
+let master = null; // everything passes through here, so one gain mutes the lot
+let muted = localStorage.getItem('dd-muted') === '1';
 function audio() {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(actx.destination);
+    }
     if (actx.state === 'suspended') actx.resume();
+    startMusic();
   } catch { /* no audio: play silently */ }
   return actx;
 }
-function beep(freq, dur) {
-  if (!actx) return;
+function tone(type, freq, at, dur, vol, slideTo) {
   const o = actx.createOscillator();
   const g = actx.createGain();
-  o.type = 'square';
-  o.frequency.value = freq;
-  g.gain.setValueAtTime(0.05, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-  o.connect(g).connect(actx.destination);
-  o.start();
-  o.stop(actx.currentTime + dur);
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+  o.connect(g).connect(master);
+  o.start(at);
+  o.stop(at + dur + 0.02);
+}
+function beep(freq, dur) {
+  if (actx) tone('square', freq, actx.currentTime, dur, 0.05);
+}
+
+function setMuted(m) {
+  muted = m;
+  localStorage.setItem('dd-muted', m ? '1' : '0');
+  if (master) master.gain.setTargetAtTime(m ? 0 : 1, actx.currentTime, 0.02);
+  const b = $('mute');
+  b.classList.toggle('off', m);
+  b.setAttribute('aria-pressed', String(m));
+  b.title = m ? 'Sound off (M)' : 'Sound on (M)';
+}
+$('mute').onclick = () => { audio(); setMuted(!muted); };
+addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'm' && e.target.tagName !== 'INPUT' && !e.metaKey && !e.ctrlKey) setMuted(!muted);
+});
+setMuted(muted);
+
+// The theme: 16 bars in C major, eight notes to the bar ('-' holds the previous note).
+// Part A bounces up through C, G, Am and F; part B drops to Am for the deeper water and climbs back out.
+const BPM = 132;
+const CHORDS = ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G'];
+const CHORD_NOTES = { C: ['C', 'E', 'G'], G: ['G', 'B', 'D'], Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'] };
+const LEAD = [
+  'E5 G5 C6 G5 E5 G5 A5 G5', 'D5 G5 B5 G5 D5 G5 A5 B5', 'C6 - B5 A5 E5 - A5 B5', 'C6 A5 F5 A5 G5 - - -',
+  'E5 G5 C6 E6 D6 C6 G5 E5', 'D5 G5 B5 D6 C6 B5 G5 D5', 'F5 A5 C6 F6 E6 - C6 A5', 'G5 B5 D6 G6 - D6 B5 G5',
+  'A5 - E5 A5 C6 - B5 A5', 'F5 - C5 F5 A5 - G5 F5', 'E5 - C5 E5 G5 - E5 C5', 'D5 - B4 D5 G5 A5 B5 D6',
+  'A5 C6 E6 C6 A5 C6 E6 A6', 'F5 A5 C6 A5 F5 A5 C6 F6', 'E6 - D6 C6 G5 - C6 D6', 'E6 D6 B5 G5 D6 - - -',
+].map((bar) => bar.split(' '));
+const SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const hz = (note) => 440 * 2 ** ((SEMITONE[note[0]] + 12 * (Number(note.slice(-1)) + 1) - 69) / 12);
+
+let noiseBuf = null;
+function drum(kind, at) {
+  if (kind === 'kick') return tone('sine', 150, at, 0.12, 0.22, 45);
+  if (!noiseBuf) {
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.2, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = actx.createBufferSource();
+  const g = actx.createGain();
+  const f = actx.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = kind === 'hat' ? 7000 : 1800;
+  const dur = kind === 'hat' ? 0.03 : 0.11;
+  src.buffer = noiseBuf;
+  g.gain.setValueAtTime(kind === 'hat' ? 0.035 : 0.09, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+  src.connect(f).connect(g).connect(master);
+  src.start(at);
+  src.stop(at + dur + 0.02);
+}
+
+function scheduleBar(bar, at) {
+  const step = 60 / BPM / 4; // a sixteenth note
+  const chord = CHORD_NOTES[CHORDS[bar]];
+  const lead = LEAD[bar];
+  for (let i = 0; i < 8; i++) { // lead, with held notes joined into one longer tone
+    if (lead[i] === '-') continue;
+    let len = 1;
+    while (i + len < 8 && lead[i + len] === '-') len++;
+    tone('square', hz(lead[i]), at + i * 2 * step, len * 2 * step * 0.9, 0.035);
+  }
+  for (let i = 0; i < 16; i++) {
+    const t = at + i * step;
+    tone('square', hz(chord[i % 3] + (i % 6 > 2 ? 5 : 4)), t, step * 0.8, 0.012); // bubbling arpeggio
+    if (i % 2 === 0) tone('triangle', hz(chord[0] + (i % 8 === 4 ? 3 : 2)), t, step * 1.7, 0.11); // bass
+    if (i % 8 === 0) drum('kick', t);
+    if (i % 8 === 4) drum('snare', t);
+    if (i % 2 === 1 || (bar % 4 === 3 && i > 11)) drum('hat', t); // a little fill before each new phrase
+  }
+}
+
+let musicOn = false;
+function startMusic() {
+  if (musicOn) return;
+  musicOn = true;
+  let bar = 0;
+  let next = actx.currentTime + 0.1;
+  const barLen = (60 / BPM) * 4;
+  setInterval(() => {
+    if (actx.state !== 'running') return;
+    if (next < actx.currentTime) next = actx.currentTime + 0.05; // tab was asleep: pick the beat back up
+    while (next < actx.currentTime + 0.4) {
+      scheduleBar(bar, next);
+      bar = (bar + 1) % LEAD.length;
+      next += barLen;
+    }
+  }, 100);
 }
 
 // ---------- Pixel renderer ----------

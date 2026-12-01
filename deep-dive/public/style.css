@@ -78,7 +78,13 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 }
 #hudDepth { color: var(--gold); font-size: 20px; }
 #hudZone { color: var(--ink); text-align: center; }
-.hudright { display: flex; align-items: center; gap: 10px; }
+.hudright { display: flex; align-items: center; gap: 10px; margin-right: 40px; } /* leaves room for the mute button */
+.mutebtn {
+  position: fixed; z-index: 5; top: max(8px, env(safe-area-inset-top)); right: 10px; width: 32px; height: 32px; padding: 0;
+  font: inherit; font-size: 18px; line-height: 1; color: var(--gold); background: rgba(2, 9, 29, 0.7); border: 2px solid var(--line);
+  border-radius: 0; cursor: pointer;
+}
+.mutebtn.off { color: var(--dim); text-decoration: line-through; text-decoration-thickness: 3px; }
 .fsbtn { pointer-events: auto; font: inherit; color: var(--ink); background: rgba(2, 9, 29, 0.6); border: 2px solid var(--line); padding: 2px 8px; cursor: pointer; border-radius: 0; }
 .dock {
   position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: 0; width: min(100%, 640px);

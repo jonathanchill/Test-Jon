@@ -48,6 +48,7 @@ The sea fills the whole window and the question panel floats over it, on phones 
 - **The way down:** open ocean first (Sunlit Shallows, Twilight Reef from 80 m, Midnight Waters from 180 m) with mountain ranges and little castles in the distance. At 260 m you reach the sea floor, where a drowned castle and a lit sunken city stand beside a cave mouth. Below that the dive continues through winding caves (Sea Caves, Crystal Depths from 400 m, The Endless Deep from 560 m) that never end. Below about 130 m it gets dark and every diver carries a lamp.
 - **Discoveries:** fourteen landmarks, from the Coral Garden at 40 m to The Leviathan at 520 m. The results screen lists the ones you reached.
 - **Treasure:** chests are scattered all the way down. Tap or click one when it is on screen for +5 m (golden chests +10 m, the Lost Treasure at 280 m +20 m). Each player can open each chest once.
+- **Music:** an original chiptune theme, synthesised in the browser (no audio files), starts when you create or join a party. The ♪ button in the top right, or the M key, mutes all sound; the choice is remembered.
 - **Personal best:** your deepest dive per pack and round length is kept in the browser and drawn as a line to beat.
 - **Bot rivals:** the host can add up to three bots in the lobby (one by default), so the stealing works when you play alone. Bots answer like the crowd, sometimes dither so you can steal from them, and sometimes steal from you. Their answers do not count towards the crowd rarity data.
 
