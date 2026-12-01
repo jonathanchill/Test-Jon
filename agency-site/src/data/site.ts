@@ -5,7 +5,8 @@
  */
 export const site = {
   name: 'ARTIV',
-  legalName: 'ARTIV Ltd',
+  legalName: '1minus1 Limited',
+  tradingName: 'Artiv Systems',
   tagline: 'AI that ships. Products that last.',
   shortName: 'OppNo',
   description:
