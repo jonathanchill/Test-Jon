@@ -1,35 +1,27 @@
 ---
 /**
- * ARTIV mark: a bold A whose crossbar extends into a forward arrow.
- * Art + active: craft that moves things on. Signal blue on the arrow, ink everywhere else.
+ * ARTIV logo system (supplied design, concept 01).
+ * - 'full': the custom-drawn wordmark. This is the logo; it never sits beside the mark.
+ * - 'mark': the Apex A lifted from the wordmark, for avatars and tiles.
+ * One stroke unit (16 on a 100 cap height). The A has no crossbar; a blue square sits in its place.
  */
-interface Props { class?: string; variant?: 'full' | 'mark' | 'stacked'; inverse?: boolean }
-const { class: cls = '', variant = 'full', inverse = false } = Astro.props;
+interface Props { class?: string; variant?: 'full' | 'mark'; inverse?: boolean; mono?: boolean }
+const { class: cls = '', variant = 'full', inverse = false, mono = false } = Astro.props;
 const ink = inverse ? '#f6f3ee' : '#0b0f1a';
-const accent = '#2b4bff';
+const accent = mono ? ink : '#2b4bff';
 ---
 {variant === 'mark' ? (
-  <svg class={cls} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <path d="M10 54 L30 10 L38 10 L58 54 L48 54 L34 21 L20 54 Z" fill={ink} />
-    <path d="M22 40 H48" stroke={accent} stroke-width="6" stroke-linecap="round" />
-    <path d="M42 33 L50 40 L42 47" stroke={accent} stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-  </svg>
-) : variant === 'stacked' ? (
-  <svg class={cls} viewBox="0 0 220 120" fill="none" role="img" aria-label="ARTIV">
-    <g transform="translate(86 4) scale(0.75)">
-      <path d="M10 54 L30 10 L38 10 L58 54 L48 54 L34 21 L20 54 Z" fill={ink} />
-      <path d="M22 40 H48" stroke={accent} stroke-width="6" stroke-linecap="round" />
-      <path d="M42 33 L50 40 L42 47" stroke={accent} stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-    </g>
-    <text x="110" y="96" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="40" letter-spacing="6" fill={ink}>ARTIV</text>
+  <svg class={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <path fill={ink} d="M2 100 L42 0 H58 L98 100 H80 L50 25 L20 100 Z" />
+    <rect fill={accent} x="42" y="68" width="16" height="16" />
   </svg>
 ) : (
-  <span class:list={['inline-flex items-center gap-2', cls]}>
-    <svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M10 54 L30 10 L38 10 L58 54 L48 54 L34 21 L20 54 Z" fill={ink} />
-      <path d="M22 40 H48" stroke={accent} stroke-width="6" stroke-linecap="round" />
-      <path d="M42 33 L50 40 L42 47" stroke={accent} stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-    </svg>
-    <span class="whitespace-nowrap font-display text-[1.2rem] font-extrabold leading-none tracking-[0.18em]" style={`color:${ink}`}>ARTIV</span>
-  </span>
+  <svg class:list={['h-6 w-auto', cls]} viewBox="0 0 414 100" fill="none" role="img" aria-label="ARTIV">
+    <path fill={ink} d="M0 100 L40 0 H56 L96 100 H78 L48 25 L18 100 Z" />
+    <rect fill={accent} x="40" y="68" width="16" height="16" />
+    <path fill={ink} fill-rule="evenodd" transform="translate(110 0)" d="M0 0 H46 A30 30 0 0 1 52.5 59.3 L76 100 H57.5 L35.6 60 H16 V100 H0 Z M16 16 H46 A14 14 0 0 1 46 44 H16 Z" />
+    <path fill={ink} transform="translate(196 0)" d="M0 0 H80 V16 H48 V100 H32 V16 H0 Z" />
+    <rect fill={ink} x="290" y="0" width="16" height="100" />
+    <path fill={ink} transform="translate(318 0)" d="M0 0 H18 L48 75 L78 0 H96 L56 100 H40 Z" />
+  </svg>
 )}
