@@ -3,12 +3,14 @@ import Base from '@/layouts/Base.astro';
 import Hero from '@/components/Hero.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { getCollection } from 'astro:content';
+import { insightsIntro } from '@/data/hubCopy';
 const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
-<Base title="Insights on AI Strategy & Delivery" description="Plain-spoken writing on AI strategy, engineering, adoption and digital products.">
+<Base title="Insights on AI Strategy & Delivery" description="Plain-spoken writing from a Guildford AI studio on strategy, engineering, adoption and AI search, for owners of businesses with 20 to 250 people." breadcrumbs={[{ name: 'Insights', href: '/insights' }]}>
   <Hero eyebrow="Insights" title="Thinking out loud, <span class='text-signal'>in plain English.</span>" lede="What we are learning from shipping AI and digital products. No listicles, no hype." />
   <section class="container-x py-16 lg:py-24">
+    <div class="prose-basic mb-12 max-w-3xl" data-reveal><h2 class="!mt-0">What do we write about?</h2>{insightsIntro.paragraphs.map((t) => <p>{t}</p>)}</div>
     <ul class="divide-y divide-line border-y border-line">
       {posts.map((p) => (
         <li><a href={`/insights/${p.id}`} class="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline">

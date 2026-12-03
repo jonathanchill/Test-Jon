@@ -1,0 +1,103 @@
+/**
+ * Per-town specifics for the location pages. Written separately for each town so no two pages share a body.
+ * local: landmarks, estates and the route from Guildford. firstWin: the one process we would automate first there, and why.
+ * landmarks are for orientation only; we do not claim clients we do not have.
+ */
+export const locationDetail: Record<string, { route: string; local: string; firstWin: string; proof: string; services: string[]; cta: string }> = {
+  farnham: {
+    route: 'Twenty-five minutes west on the A31 past the Hog’s Back, or 20 minutes by train from Guildford to Farnham with one change at Aldershot. We park at the Hart or walk up from the station.',
+    local: 'Farnham’s business life is split between the Georgian town centre, where agencies and professional firms occupy the upper floors on Castle Street, Downing Street and West Street, and the Waverley and Riverside business parks on the edge of town. The University for the Creative Arts keeps a stream of designers and developers in the area, which is why Farnham has more creative agencies per head than any Surrey town outside Guildford. Thunderbolt Digital, one of our clients, is a Farnham agency, and our sister company 1minus1 is based here too.',
+    firstWin: 'For Farnham agencies and consultancies, the first automation is almost always client reporting. Account managers lose most of a day a week assembling numbers from ad platforms and analytics into a monthly deck. We connect the sources, draft the report, and give the day back. Thunderbolt’s case study below is exactly that.',
+    proof: 'Thunderbolt Digital, Waverley, Farnham: AI search visibility service and reporting automation. Six hours a week returned per account manager.',
+    services: ['process-automation', 'ai-search-visibility', 'ai-product-development', 'marketing-websites'],
+    cta: 'Agencies and consultancies in Farnham usually start with reporting automation or an AI search visibility service they can sell on. Both are fixed price and both are built from our Guildford studio, 25 minutes away.',
+  },
+  godalming: {
+    route: 'Ten minutes down the A3100 from the studio, or one stop on the Portsmouth line from Guildford. Godalming is the town we can be in fastest after our own.',
+    local: 'Godalming punches above its size. Behind the High Street and Church Street independents sit engineering consultancies, financial advisers and specialist firms in the converted mills along the Wey and at Catteshall. Charterhouse and the town’s other schools make education a real local sector, and the number of professional practices for a town of 22,000 is striking. Most of the firms we meet here are between 15 and 60 people with a founder still at the helm.',
+    firstWin: 'In Godalming the pattern is professional and engineering firms drowning in proposal and report writing. The first win is a drafting assistant built on the firm’s own past documents: proposals, reports and letters in the house style, with a partner editing rather than writing from scratch. It usually pays back inside a quarter.',
+    proof: 'A ten-minute drive means Godalming clients get the most in-person time of anyone we work with. Scoping workshops happen in your office, not ours.',
+    services: ['ai-opportunity-audit', 'process-automation', 'ai-product-development', 'web-platforms'],
+    cta: 'Godalming professional and engineering firms tend to start with a two-week Opportunity Audit, then a drafting or document automation. Ten minutes from our studio, so expect us in your office.',
+  },
+  woking: {
+    route: 'Twenty minutes by car via the A320, or twelve minutes by train, with four trains an hour from Guildford to Woking. Same-day meetings are normal.',
+    local: 'Woking is west Surrey’s corporate centre. The towers around Victoria Way and the Peacocks, the McLaren Technology Centre on the edge of town, the business parks along Forsyth Road and the Goldsworth Park estate house the largest concentration of technology, engineering and head-office employers in the county. The fast line to Waterloo means hybrid teams split between Woking and London, which shapes how their systems need to work.',
+    firstWin: 'Woking businesses are bigger on average and the opportunity is operational: finance, customer service and compliance processes running at volume. We start inside one department with a 10-Day Sprint, prove the saving on real data, and widen from there. Invoice matching and customer enquiry triage are the usual first targets.',
+    proof: 'Our governance and security work is designed for the kind of procurement questions Woking’s larger employers ask: data handling, access control, audit trails and an eval score before anything goes live.',
+    services: ['ten-day-ai-sprint', 'process-automation', 'data-readiness', 'ai-governance-security'],
+    cta: 'Woking’s larger employers usually begin inside one department with a 10-Day Sprint, with governance and data readiness following as the system widens.',
+  },
+  haslemere: {
+    route: 'Thirty minutes south on the A3 and A286, or 25 minutes on the Portsmouth line. We come to you; Haslemere is not a town you pop out of for a meeting.',
+    local: 'Haslemere sits where Surrey, Sussex and Hampshire meet, surrounded by the Devil’s Punch Bowl and Blackdown. Its business base is owner-led and professional: estate agents and architects on the High Street and West Street, wealth managers, health and wellbeing practices, and an unusual number of consultants and senior professionals working from home who moved out of London. Lion Green and Wey Hill are where the trades and smaller firms cluster.',
+    firstWin: 'Haslemere firms are small, senior and busy, and the first automation is enquiry handling: reading incoming emails and web enquiries, drafting the reply from your own guidance, and routing anything that needs a human. For an estate agent or architect that is hours a week, and it stops good leads going cold over a weekend.',
+    proof: 'Midhurst, Liphook and Petersfield are all within our normal travel area from Haslemere, so clients on the Sussex and Hampshire side get the same in-person service.',
+    services: ['ai-opportunity-audit', 'process-automation', 'marketing-websites', 'ai-search-visibility'],
+    cta: 'Haslemere’s owner-led firms start small: an audit to find the right process, then enquiry handling or a website that brings the right customers.',
+  },
+  cranleigh: {
+    route: 'Twenty minutes east along the A281 through Shalford and Bramley. No station, so we drive, and we know the parking on Stocklund Square.',
+    local: 'Cranleigh calls itself the largest village in England and behaves like a small town with a big catchment. Builders, joiners, landscapers and trades firms are everywhere in the lanes off the High Street and on the Smithbrook Kilns and Hewitts estates; equestrian and agricultural businesses fill the surrounding countryside; and care providers and the village’s schools are significant employers. Firms here run lean, often with the owner still pricing every job.',
+    firstWin: 'For Cranleigh’s construction and trades businesses the first win is quoting. Survey notes and photos go in, a priced schedule of works against your own rate book comes out, and a director approves it before it leaves. Our Homeconcepts case study shows the result: quotes in under a day instead of a week.',
+    proof: 'We do not charge for travel to Cranleigh. Anywhere within 45 minutes of the Guildford studio is included in a fixed price.',
+    services: ['ten-day-ai-sprint', 'process-automation', 'mobile-apps', 'ai-opportunity-audit'],
+    cta: 'For Cranleigh’s construction, trades and rural businesses the first project is usually quoting or site admin, proven in a 10-Day Sprint at a fixed price.',
+  },
+  dorking: {
+    route: 'Half an hour east along the A25 through Shere and Abinger, or the A246 via East Horsley. Three stations, so the train works too.',
+    local: 'Dorking combines a historic market town with a serious business base. Denbies Wine Estate, the food and drink producers around it and the hospitality trade feeding the Surrey Hills tourism give the town a seasonal rhythm. Along the A24 and in the Pixham and Curtis Road areas sit professional firms and the head offices of several national charities and membership organisations, which makes the not-for-profit sector unusually strong here.',
+    firstWin: 'Dorking’s charity and membership head offices spend weeks each quarter assembling funder and member reports from case notes and spreadsheets. The first win is a reporting assistant that pulls the data together and drafts each report to the funder’s template, leaving the team to add the story. For hospitality and producers, it is seasonal forecasting and enquiry handling.',
+    proof: 'We are used to presenting to boards and trustees in plain English, with a one-page description of what a system does, what data it sees and where a person decides.',
+    services: ['data-readiness', 'process-automation', 'marketing-websites', 'ai-governance-security'],
+    cta: 'Dorking’s charities, membership bodies and producers typically start with reporting: getting the data into one place, then drafting the reports from it.',
+  },
+  camberley: {
+    route: 'Twenty-five minutes north-west on the A3 and M3, junction 4. Easy by car; the train involves a change at Ash Vale.',
+    local: 'Camberley and the Blackwater Valley form one of the South East’s busiest technology and defence corridors. Watchmoor Park, Admiralty Way and the Frimley business park host technology, defence and engineering firms; Frimley Park Hospital is the largest employer; and the M3 brings logistics and distribution businesses to the Yorktown and Doman Road estates. The businesses we meet here have serious data and want to use it without a two-year enterprise programme.',
+    firstWin: 'Camberley firms usually come to us with data in several systems and an idea for an assistant that would use it. The first win is data readiness: one trusted source, connected and governed, which makes the assistant that follows a fortnight’s work rather than a year’s. Security review is part of every Camberley engagement because of the defence supply chain.',
+    proof: 'Frimley, Bagshot, Lightwater and Sandhurst are all within the same half-hour from Guildford.',
+    services: ['data-readiness', 'ai-product-development', 'ai-governance-security', 'web-platforms'],
+    cta: 'Camberley technology and defence-sector businesses usually need data readiness and a security review before the assistant they came for. We build in that order.',
+  },
+  farnborough: {
+    route: 'Thirty minutes via the A31 and A331, or the train from Guildford with a change at Ash Vale or Aldershot.',
+    local: 'Farnborough is aerospace and the businesses that serve it. The Farnborough Aerospace Centre, the airport and the business aviation cluster around it, Cody Technology Park and the Meudon Avenue area host engineering, technology services and a deep bench of suppliers and consultancies. The town centre has been rebuilt around Kingsmead and the Meads. Firms here are technically literate and sceptical of hype, which suits how we work.',
+    firstWin: 'Farnborough engineering and supply-chain businesses want integration, not chatbots: AI that reads supplier documents, matches orders and certificates, and feeds the ERP without re-keying. The first win is usually document extraction into an existing system, tested against real documents before launch.',
+    proof: 'Every integration we build sits behind a governed AI layer, so a change of model or vendor never means rebuilding the connection to your engineering or ERP systems.',
+    services: ['process-automation', 'ai-product-development', 'data-readiness', 'web-platforms'],
+    cta: 'Farnborough engineering and supply-chain firms come to us for document extraction and integration with existing systems, built behind a governed AI layer.',
+  },
+  fleet: {
+    route: 'Thirty-five minutes west along the A31 and M3, or 25 minutes by train from Guildford via Woking. The furthest of our regular towns, and still an easy morning.',
+    local: 'Fleet has one of the highest concentrations of professional and technology workers in the country. Ancells Business Park and the Waterfront Business Park host software, consultancy and financial firms; Fleet Road carries the independents; and a large share of the town’s businesses are consultancies run by senior people who left corporate life. Hart is consistently rated among the best places to live in the UK, which is why they stay.',
+    firstWin: 'Fleet consultancies sell expertise by the hour and lose it to proposals, research and reporting. The first automation is a proposal drafting assistant built on the firm’s past winners, in its own tone of voice, with a partner editing rather than writing. Our 1minus1 and Thunderbolt case studies show the pattern.',
+    proof: 'For a consultancy of 20 to 50 people, the usual outcome is four to six hours a week back per senior person, measured before and after.',
+    services: ['process-automation', 'ai-opportunity-audit', 'ai-adoption-programme', 'ai-search-visibility'],
+    cta: 'Fleet consultancies start with proposal drafting and reporting, then make sure the whole firm actually uses what has been bought.',
+  },
+  aldershot: {
+    route: 'Twenty-five minutes west on the A31 and A331, or a direct train from Guildford in 20 minutes.',
+    local: 'Aldershot is changing fast. The Wellesley development is adding thousands of homes on the former barracks, the town centre is being regenerated around Union Street, and the garrison remains a major presence. Manufacturing and logistics firms fill the Blackwater Valley estates off the A331; construction companies are busy with the regeneration; and defence suppliers are dotted around the town. Businesses here are practical and cost-conscious.',
+    firstWin: 'Aldershot’s manufacturing and logistics businesses want admin out of the way: purchase orders matched to invoices, delivery documents read and filed, customer enquiries answered from stock data. The first win is invoice and order matching, which is frequent, measurable and usually saves a part-time role’s worth of hours.',
+    proof: 'A two-week Opportunity Audit or a 10-Day Sprint is the smallest sensible start, both fixed price, both ending with a number and a decision.',
+    services: ['process-automation', 'ai-opportunity-audit', 'ten-day-ai-sprint', 'web-platforms'],
+    cta: 'Aldershot manufacturing and logistics businesses usually start with invoice and order matching, proven in a sprint and priced before we begin.',
+  },
+  weybridge: {
+    route: 'Thirty minutes north-east on the A3 and A245, or the train via Woking. Brooklands is just off the M25 at junction 10.',
+    local: 'Weybridge and the Elmbridge towns around it are home to corporate head offices on the Brooklands estate, the Mercedes-Benz World and Brooklands Museum draw, high-value property and wealth management along the Queens Road and Monument Hill, and a large population of senior professionals running companies from home in St George’s Hill and Oatlands. Projects here tend to be about customer experience and premium service at scale.',
+    firstWin: 'Weybridge businesses serve demanding customers, so the first win is usually customer-facing: a client portal that replaces email attachments, or an enquiry assistant that answers in minutes with a person approving. Homeconcepts, whose office is at nearby Virginia Water, started with quoting and client updates.',
+    proof: 'Homeconcepts, Virginia Water: AI estimating and client-update automation. Quote turnaround from a week to under a day.',
+    services: ['web-platforms', 'process-automation', 'ai-product-development', 'digital-branding'],
+    cta: 'Weybridge businesses serving demanding customers start with the customer-facing layer: portals, enquiry assistants and the brand that wraps them.',
+  },
+  leatherhead: {
+    route: 'Twenty-five minutes east along the A246 through the Surrey Hills, or the M25 to junction 9. Leatherhead station is on the Guildford to London line.',
+    local: 'Leatherhead punches well above its weight commercially. The research and technology campuses on Randalls Road and at the former ERA site, pharmaceutical and healthcare companies around the Mole Business Park, and the professional and financial firms in the town centre and at Leatherhead Office Park make it a regional base for companies used to working with specialists. The M25 junction puts it half an hour from most of Surrey.',
+    firstWin: 'Leatherhead’s research and healthcare businesses handle regulated data, so the first conversation is governance: what data an AI system may see, where a person decides, and how it is audited. Once that is settled, the first win is usually a knowledge assistant over policies and procedures, cited and tested against real questions.',
+    proof: 'Our governance pack is written for a board and an auditor: policy, risk register, data flow and test results, in plain English.',
+    services: ['ai-governance-security', 'ai-product-development', 'data-readiness', 'ai-adoption-programme'],
+    cta: 'Leatherhead’s research and healthcare businesses begin with governance, then a cited knowledge assistant, then adoption across the team.',
+  },
+};

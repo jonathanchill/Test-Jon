@@ -2,9 +2,14 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/Hero.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import Section from '@/components/Section.astro';
+import { careersIntro } from '@/data/hubCopy';
 import { site } from '@/data/site';
 ---
-<Base title="Careers at ARETIV, Guildford" description={`Jobs at ${site.name}. Senior engineers, designers and AI specialists who like shipping.`}>
+<Base title="Careers at ARETIV, Guildford" description={`Jobs at ${site.name}, a Guildford AI and digital studio. We hire senior engineers, designers and AI specialists who like shipping real systems for real businesses.`} breadcrumbs={[{ name: 'Careers', href: '/careers' }]}>
   <Hero eyebrow="Careers" title="No open roles right now. <span class='text-signal'>Still say hello.</span>" lede="We hire slowly and keep teams small. If you are senior, curious and like shipping real things, send a note and a link to something you built." cta={{ label: `Email ${site.email}`, href: `mailto:${site.email}` }} />
+  <Section eyebrow="Who we hire" title="What is it like to work at ARETIV?">
+    <div class="prose-basic max-w-3xl" data-reveal>{careersIntro.paragraphs.map((t) => <p>{t}</p>)}</div>
+  </Section>
   <CtaBand />
 </Base>

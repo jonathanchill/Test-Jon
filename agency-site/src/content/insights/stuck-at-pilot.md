@@ -2,6 +2,7 @@
 title: "Why most AI programmes stall at the pilot stage"
 description: "Three pilots, zero production systems. Here is the pattern we see in Surrey businesses, why it happens, and the five questions that fix it."
 date: 2026-10-20
+updated: 2026-12-01
 author: "Jonathan Hill"
 readingTime: 8
 tags: ["AI Strategy", "Adoption"]

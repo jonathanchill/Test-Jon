@@ -20,7 +20,12 @@ const org = {
   telephone: site.phone,
   description: site.description,
   foundingDate: String(site.founded),
-  sameAs: Object.values(site.social),
+  // Only emit social profiles that are real profile URLs, never bare network homepages.
+  ...(() => { const real = Object.values(site.social).filter((u) => /^https?:\/\/[^/]+\/.+/.test(u)); return real.length ? { sameAs: real } : {}; })(),
+  founder: [
+    { '@type': 'Person', name: 'Jonathan Hill', jobTitle: 'Co-founder', url: new URL('/about', Astro.site).toString() },
+    { '@type': 'Person', name: 'Ewald Weizenbauer', jobTitle: 'Co-founder', url: new URL('/about', Astro.site).toString() },
+  ],
 };
 const crumbs = breadcrumbs ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', href: '/' }, ...breadcrumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, Astro.site).toString() })) } : null;
 const ld = [org, ...(crumbs ? [crumbs] : []), ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];

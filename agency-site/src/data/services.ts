@@ -1,5 +1,7 @@
 export type Service = {
   slug: string;
+  seoTitle?: string;
+  seoDescription?: string;
   group: 'ai' | 'digital';
   pillar: string;
   title: string;
@@ -15,6 +17,8 @@ export const services: Service[] = [
   // ---------------- AI ----------------
   {
     slug: 'ai-opportunity-audit',
+    seoTitle: 'AI Opportunity Audit for SMEs, Surrey',
+    seoDescription: 'A fixed-price, two-week audit that finds where AI will save or make money in a 20-to-250-person business, ranked by value and readiness. Guildford.',
     group: 'ai',
     pillar: 'AI Strategy',
     title: 'AI Opportunity Audit',
@@ -31,6 +35,8 @@ export const services: Service[] = [
   },
   {
     slug: 'ten-day-ai-sprint',
+    seoTitle: '10-Day AI Sprint, £8,995 Fixed Price, Guildford',
+    seoDescription: 'From idea to a working, tested AI prototype on your data in ten working days. Senior developers, £8,995 fixed, go or no-go decision at the end.',
     group: 'ai',
     pillar: 'AI Strategy',
     title: '10-Day AI Sprint',
@@ -43,6 +49,8 @@ export const services: Service[] = [
   },
   {
     slug: 'fractional-ai-lead',
+    seoTitle: 'Fractional AI Lead for Growing Firms, Surrey',
+    seoDescription: 'Senior AI leadership one or two days a week for businesses of 20 to 250 people: strategy, governance and vendor decisions, owned and accountable.',
     group: 'ai',
     pillar: 'AI Strategy',
     title: 'Fractional AI Lead',
@@ -53,6 +61,8 @@ export const services: Service[] = [
   },
   {
     slug: 'ai-product-development',
+    seoTitle: 'AI Product Development for Business, Guildford',
+    seoDescription: 'Custom AI features and products built with evaluation sets, guardrails and monitoring from day one, inside your own cloud accounts. Guildford, Surrey.',
     group: 'ai',
     pillar: 'AI Development',
     title: 'AI Product Development',
@@ -64,6 +74,8 @@ export const services: Service[] = [
   },
   {
     slug: 'process-automation',
+    seoTitle: 'Business Process Automation with AI, Surrey',
+    seoDescription: 'Replace manual quoting, document handling, reporting and matching with AI workflows that connect the systems you own. Person approves each step.',
     group: 'ai',
     pillar: 'AI Development',
     title: 'Business Process Automation',
@@ -74,6 +86,8 @@ export const services: Service[] = [
   },
   {
     slug: 'data-readiness',
+    seoTitle: 'Data & AI Readiness for SMEs, Guildford',
+    seoDescription: 'Get your data clean, connected and governed so AI systems give answers you can rely on. Audit, pipelines, access control and dashboards. Guildford.',
     group: 'ai',
     pillar: 'AI Development',
     title: 'Data & AI Readiness',
@@ -84,6 +98,8 @@ export const services: Service[] = [
   },
   {
     slug: 'ai-adoption-programme',
+    seoTitle: 'AI Adoption Programme for Teams, Surrey',
+    seoDescription: 'Role-based workshops, playbooks and champions so the AI tools you have licensed actually get used, with usage measured before and after. Guildford, Surrey.',
     group: 'ai',
     pillar: 'AI Adoption',
     title: 'AI Adoption Programme',
@@ -94,6 +110,8 @@ export const services: Service[] = [
   },
   {
     slug: 'ai-governance-security',
+    seoTitle: 'AI Governance & Security for SMEs, Surrey',
+    seoDescription: 'Policies, a risk register and security testing that keep your AI usage safe, compliant and defensible to a board, an auditor or a client. Guildford.',
     group: 'ai',
     pillar: 'AI Adoption',
     title: 'AI Governance & Security',
@@ -104,6 +122,8 @@ export const services: Service[] = [
   },
   {
     slug: 'ai-search-visibility',
+    seoTitle: 'AI Search Visibility (GEO) Agency, Surrey',
+    seoDescription: 'Get your brand understood, trusted and cited by ChatGPT, Claude, Gemini and Perplexity. Monthly benchmark, technical fixes and content plan. Guildford, Surrey.',
     group: 'ai',
     pillar: 'AI Adoption',
     title: 'AI Search Visibility (GEO)',
@@ -116,6 +136,8 @@ export const services: Service[] = [
   // ---------------- Digital ----------------
   {
     slug: 'product-strategy',
+    seoTitle: 'Product Strategy & Roadmaps for SMEs, Guildford',
+    seoDescription: 'Work out what to build, for whom and why it will win before you spend on engineering. Discovery, research, roadmap and business case. Guildford, Surrey.',
     group: 'digital',
     pillar: 'Strategy',
     title: 'Product Strategy & Roadmaps',
@@ -126,6 +148,8 @@ export const services: Service[] = [
   },
   {
     slug: 'proof-of-concept',
+    seoTitle: 'Proof of Concept Development, Guildford',
+    seoDescription: 'A time-boxed build that proves the riskiest part of your product works before you commit to the whole thing. Fixed price, two to four weeks. Surrey.',
     group: 'digital',
     pillar: 'Strategy',
     title: 'Proof of Concept',
@@ -136,6 +160,8 @@ export const services: Service[] = [
   },
   {
     slug: 'mobile-apps',
+    seoTitle: 'Mobile App Development Company, Guildford',
+    seoDescription: 'iOS and Android apps built natively or cross-platform with a back end, analytics and a release pipeline your team can run. Guildford, Surrey.',
     group: 'digital',
     pillar: 'Build',
     title: 'Mobile App Development',
@@ -146,6 +172,8 @@ export const services: Service[] = [
   },
   {
     slug: 'web-platforms',
+    seoTitle: 'Web Platform & SaaS Development, Guildford',
+    seoDescription: 'Customer portals, SaaS products and internal tools engineered for performance, security and change, hosted and supported or handed to your team. Surrey.',
     group: 'digital',
     pillar: 'Build',
     title: 'Web Platforms & SaaS',
@@ -156,6 +184,8 @@ export const services: Service[] = [
   },
   {
     slug: 'marketing-websites',
+    seoTitle: 'Headless CMS Website Development, Surrey',
+    seoDescription: 'Fast, accessible, findable marketing websites on a headless CMS your marketing team will enjoy using. Built in Guildford for businesses across Surrey.',
     group: 'digital',
     pillar: 'Build',
     title: 'Marketing Websites & Headless CMS',
@@ -166,6 +196,8 @@ export const services: Service[] = [
   },
   {
     slug: 'design-systems',
+    seoTitle: 'Design Systems for Product Teams, Guildford',
+    seoDescription: 'Tokens, components and documentation that keep every product on-brand and make teams faster, built in Figma and in code. Guildford, Surrey.',
     group: 'digital',
     pillar: 'Design',
     title: 'Design Systems',
@@ -176,6 +208,8 @@ export const services: Service[] = [
   },
   {
     slug: 'digital-branding',
+    seoTitle: 'Digital Branding for Established Firms, Surrey',
+    seoDescription: 'Identity, motion and tone of voice designed for screens first, so your product and your brand feel like one thing. Guildford, Surrey.',
     group: 'digital',
     pillar: 'Design',
     title: 'Digital Branding',

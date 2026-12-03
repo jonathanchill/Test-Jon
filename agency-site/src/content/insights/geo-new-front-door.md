@@ -1,7 +1,8 @@
 ---
 title: "AI search is the new front door. Is your brand on the guest list?"
-description: "Buyers now ask ChatGPT and Perplexity before they search Google. What generative engine optimisation involves, how to measure it, and what a Surrey business should do first."
+description: "Buyers now ask ChatGPT and Perplexity before they search Google. What generative engine optimisation involves, how to measure it, and where to start."
 date: 2026-08-14
+updated: 2026-12-01
 author: "Jonathan Hill"
 readingTime: 8
 tags: ["GEO", "Marketing"]

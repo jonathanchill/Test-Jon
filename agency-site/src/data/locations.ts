@@ -16,7 +16,7 @@ export const locations: Location[] = [
     clients: ['Thunderbolt', '1minus1'],
     faq: [
       { q: 'Do you come to Farnham for meetings?', a: 'Yes. Kick-off workshops and monthly reviews are usually in person, and Farnham is a 25-minute drive from our Guildford studio.' },
-      { q: 'Have you worked with Farnham businesses before?', a: 'Yes, including two agencies based in the town. You can read both case studies on this page.' },
+      { q: 'Have you worked with Farnham businesses before?', a: 'Yes. Thunderbolt Digital on the Waverley estate is a client, and our sister agency 1minus1 is based in the town too. Both case studies are on this page.' },
     ],
   },
   {

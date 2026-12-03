@@ -16,25 +16,25 @@ const detail = serviceDetail[service.slug];
 const relatedSectors = sectors.filter((x) => x.useCases.some((u) => u.service === service.slug));
 const nearby = locations.slice(0, 6);
 const ld = [
-  { '@context': 'https://schema.org', '@type': 'Service', name: service.title, description: service.summary, serviceType: service.pillar, areaServed: ['Guildford', 'Surrey', 'South East England'], provider: { '@type': 'ProfessionalService', name: 'ARETIV', address: { '@type': 'PostalAddress', addressLocality: 'Guildford', addressRegion: 'Surrey', addressCountry: 'GB' } } },
+  { '@context': 'https://schema.org', '@type': 'Service', name: service.title, description: service.seoDescription ?? service.summary, serviceType: service.pillar, areaServed: ['Guildford', 'Surrey', 'South East England'], provider: { '@type': 'ProfessionalService', name: 'ARETIV', address: { '@type': 'PostalAddress', addressLocality: 'Guildford', addressRegion: 'Surrey', addressCountry: 'GB' } } },
   ...(detail ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: detail.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
 ];
 ---
-<Base title={service.title} description={service.summary} jsonLd={ld} breadcrumbs={[{ name: back.label, href: back.href }, { name: service.title, href: `/services/${service.slug}` }]}>
-  <Hero eyebrow={`${back.label} · ${service.pillar}`} title={service.title} lede={service.summary} cta={{ label: 'Talk to us about this', href: '/contact' }} secondary={{ label: `All ${back.label}`, href: back.href }} />
+<Base title={service.seoTitle ?? service.title} description={service.seoDescription ?? service.summary} jsonLd={ld} breadcrumbs={[{ name: back.label, href: back.href }, { name: service.title, href: `/services/${service.slug}` }]}>
+  <Hero eyebrow={`${back.label} · ${service.pillar} · Guildford, Surrey`} title={service.title} lede={service.summary} cta={{ label: 'Talk to us about this', href: '/contact' }} secondary={{ label: `All ${back.label}`, href: back.href }} />
   <Section>
     <div class="grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-7">
-        <h2 class="text-display-md font-bold">What you get</h2>
+        <h2 class="text-display-md font-bold">What do you get from {service.title.toLowerCase()}?</h2>
         <ul class="mt-6 space-y-4">{service.outcomes.map((o) => <li class="flex gap-4 text-lg"><span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-signal"></span>{o}</li>)}</ul>
-        <h2 class="mt-14 text-display-md font-bold">How it runs</h2>
+        <h2 class="mt-14 text-display-md font-bold">How does it run?</h2>
         <ol class="mt-6 grid gap-4 sm:grid-cols-2">{service.deliverables.map((d, i) => <li class="rounded-2xl border border-line p-5"><p class="font-mono text-sm text-signal">0{i + 1}</p><p class="mt-2 font-semibold">{d}</p></li>)}</ol>
         {detail && (<>
-          <h2 class="mt-14 text-display-md font-bold">How it works in practice</h2>
+          <h2 class="mt-14 text-display-md font-bold">How does {service.title.toLowerCase()} work in practice?</h2>
           <div class="prose-basic mt-4">{detail.how.map((para) => <p>{para}</p>)}</div>
-          <h2 class="mt-14 text-display-md font-bold">A worked example</h2>
+          <h2 class="mt-14 text-display-md font-bold">What does a real project look like?</h2>
           <p class="mt-4 text-lg leading-relaxed text-ink/80">{detail.example}</p>
-          <h2 class="mt-14 text-display-md font-bold">Questions we get asked</h2>
+          <h2 class="mt-14 text-display-md font-bold">Questions we get asked about {service.title.toLowerCase()}</h2>
           <div class="mt-4 divide-y divide-line border-y border-line">
             {detail.faq.map((f) => (<details class="group py-5"><summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">{f.q}<span class="shrink-0 text-2xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-3 max-w-3xl text-ink/70">{f.a}</p></details>))}
           </div>

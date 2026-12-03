@@ -2,6 +2,7 @@
 title: "Write the evals before the feature"
 description: "The single engineering habit that separates AI features people trust from ones they quietly switch off, explained for business owners, not engineers."
 date: 2026-09-08
+updated: 2026-12-01
 author: "Ewald Weizenbauer"
 readingTime: 8
 tags: ["AI Development", "Engineering"]
