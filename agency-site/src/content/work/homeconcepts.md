@@ -13,6 +13,8 @@ results:
 featured: true
 placeholder: false
 clientSize: "20–50"
+hoursSaved: 640
+hoursBasis: "per year, across the office team and surveyors"
 seoTitle: "Homeconcepts: AI Estimating for Builders"
 seoDescription: "AI estimating and client-update automation cut quote turnaround from a week to under a day for a Central London design and build firm."
 image: "/work/clients/homeconcepts.webp"

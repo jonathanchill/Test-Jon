@@ -16,7 +16,7 @@ const logoFor = (client: string) => clients.find((c) => c.name.toLowerCase() ===
 ---
 <section class="relative overflow-hidden py-16 lg:py-24" aria-label="Work gallery">
   <div class="container-x mb-10 flex flex-wrap items-end justify-between gap-6" data-reveal>
-    <div class="max-w-2xl"><p class="eyebrow">Delivered</p><h2 class="mt-3 text-display-lg font-bold leading-[1.02]">Things we have shipped.</h2></div>
+    <div class="max-w-2xl"><p class="eyebrow">Selected work</p><h2 class="mt-3 text-display-lg font-bold leading-[1.02]">Proof, not promises.</h2><p class="mt-4 text-lg text-ink/70">Three independent clients and our own sister agency, each with a number we agreed to move.</p></div>
     <div class="flex items-center gap-4"><p class="text-sm text-muted">Drag to explore</p><a href="/work" class="btn-outline">All case studies</a></div>
   </div>
   <div id="gallery" class="gallery relative flex cursor-grab select-none items-start gap-8 overflow-x-auto px-5 pb-6 pt-4 sm:px-8 lg:gap-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-reveal="stagger">
@@ -30,7 +30,7 @@ const logoFor = (client: string) => clients.find((c) => c.name.toLowerCase() ===
             <img src={w.data.image} alt={w.data.imageAlt ?? w.data.client} width="1600" height="1000" loading="lazy" decoding="async" draggable="false" class="absolute inset-0 block h-full w-full scale-[1.06] object-cover transition-transform duration-700 ease-out group-hover:scale-100" />
             <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
             {logo && <span class="absolute left-4 top-4 inline-flex h-10 items-center rounded-full bg-white/95 px-4 shadow-sm backdrop-blur"><img src={logo.src} alt={w.data.client} width="120" height="16" class="h-4 w-auto max-w-[120px]" loading="lazy" draggable="false" /></span>}
-            <span class="absolute right-4 top-4 rounded-full bg-paper/20 px-3 py-1 text-xs font-semibold text-paper backdrop-blur">{w.data.category}</span>
+            <span class="absolute right-4 top-4 rounded-full bg-paper/20 px-3 py-1 text-xs font-semibold text-paper backdrop-blur">{w.data.inHouse ? 'Our own agency' : w.data.category}</span>
             <span class="absolute bottom-4 left-4 right-4 truncate text-paper"><span class="eyebrow text-paper/70">{w.data.client}<span class="hidden sm:inline"> · {w.data.sector}{w.data.clientSize && ` · ${w.data.clientSize} staff`}</span></span></span>
           </div>
           <figcaption class="mt-4 flex items-start justify-between gap-4"><span class="font-semibold leading-snug group-hover:text-signal">{w.data.title}</span><span class="shrink-0 font-mono text-xs text-muted">0{i + 1}</span></figcaption>

@@ -17,9 +17,11 @@ import { site } from '@/data/site';
           <div><dt class="eyebrow">Phone</dt><dd class="mt-1 text-xl font-semibold"><a href={site.phoneHref} class="hover:text-signal">{site.phone}</a></dd></div>
           {site.addresses.map((a) => <div><dt class="eyebrow">{a.label}</dt><dd class="mt-1 text-ink/80">{a.lines.join(', ')} <a href={a.mapsUrl} class="underline underline-offset-4">Directions</a></dd></div>)}
         </dl>
-        <div class="mt-10 grid gap-4">
-          <a href={site.bookingUrl} class="card block"><p class="text-lg font-semibold">Book a 30-minute intro</p><p class="mt-1 text-ink/70">Chat with one of our AI and product leads about how we can help.</p></a>
-          <a href={site.bookingUrl} class="card block"><p class="text-lg font-semibold">Book a free 45-minute AI consultation</p><p class="mt-1 text-ink/70">Bring a problem. Leave with a view on whether AI is the answer and what it would take.</p></a>
+        <div class="mt-10 card">
+          <p class="eyebrow">The one call to book</p>
+          <p class="mt-2 text-lg font-semibold">A free 30-minute call with a founder</p>
+          <p class="mt-2 text-ink/70">Bring a problem. We will tell you where AI or software could cut cost or admin in your business, what a first project would look like, and what it would cost. No deck, no pitch, and we will say so if the answer is "not yet".</p>
+          <p class="mt-4 text-sm text-ink/70">Not ready to talk? <a href="/ai-savings-calculator" class="font-semibold underline decoration-ink underline-offset-4 hover:text-signal">Estimate what AI could save you</a> or <a href="/ai-readiness" class="font-semibold underline decoration-ink underline-offset-4 hover:text-signal">take the readiness scorecard</a> first.</p>
         </div>
       </div>
       <div class="lg:col-span-7"><div class="rounded-3xl border border-line bg-white/60 p-8"><h2 class="text-2xl font-bold">Send us a message</h2><p class="mb-6 mt-2 text-ink/70">We read every one. No newsletters, no sales sequences.</p><ContactForm /></div></div>

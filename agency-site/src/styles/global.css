@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/sora";
 
 /* Brand tokens. Swap these once the brand is decided. */
 @theme {
@@ -14,7 +16,7 @@
   --color-line: #d8d2c6;
 
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Display Placeholder", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --text-display-xl: clamp(2.34rem, 5.95vw, 5.1rem);
@@ -72,12 +74,12 @@
 
 /* Word-by-word headline reveal */
 .words .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-.words .w > span { display: inline-block; transform: translateY(110%); animation: wordUp .9s cubic-bezier(.2,.7,.1,1) forwards; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.words .w > span { display: inline-block; transform: translateY(110%); animation: wordUp .55s cubic-bezier(.2,.7,.1,1) forwards; animation-delay: calc(var(--i) * 32ms + 40ms); }
 @keyframes wordUp { to { transform: none; } }
 
 /* Ambient gradient blobs for the hero */
 .blobs { position: absolute; inset: -20%; pointer-events: none; opacity: .9; contain: strict; }
-.blob { position: absolute; border-radius: 9999px; background: radial-gradient(circle at center, var(--blob) 0%, color-mix(in srgb, var(--blob) 60%, transparent) 40%, transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
+.blob { position: absolute; border-radius: 9999px; background: radial-gradient(circle at center, var(--blob) 0%, color-mix(in srgb, var(--blob) 60%, transparent) 40%, transparent 70%); }
 .blob-a { --blob: #c9d2ff; width: 60vw; height: 60vw; left: 44%; top: -22%; }
 .blob-b { --blob: #b9f5d8; width: 50vw; height: 50vw; left: 64%; top: 20%; animation-duration: 22s; animation-delay: -6s; }
 .blob-c { --blob: #ffd9c7; width: 44vw; height: 44vw; left: 28%; top: 36%; animation-duration: 26s; animation-delay: -12s; }
@@ -85,7 +87,7 @@
 .dark .blob-a { --blob: #2b4bff; } .dark .blob-b { --blob: #1aa07a; } .dark .blob-c { --blob: #7a3cff; }
 .dark.grain::after { opacity: .2; }
 @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(-8%, 10%) scale(1.15); } }
-@media (max-width: 767px) { .blob { animation: none; } }
+/* Blobs are static: an infinite drift on three viewport-sized gradients cost battery on mid-range phones. */
 
 /* Grain overlay */
 .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;

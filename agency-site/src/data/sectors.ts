@@ -4,6 +4,8 @@
  */
 export type Sector = {
   slug: string; name: string; blurb: string;
+  /** Sectors where we have published, named client work. Shown first on the hub and the home page. */
+  featured?: boolean; proof?: string;
   seoTitle: string; seoDescription: string;
   headline: string; intro: string;
   pressures: string[];
@@ -85,7 +87,8 @@ export const sectors: Sector[] = [
   },
   {
     slug: 'media-entertainment', name: 'Media & Entertainment',
-    blurb: 'Content platforms, design systems and AI tagging at broadcast scale.',
+    featured: true, proof: 'Thunderbolt Digital and our sister agency 1minus1',
+    blurb: 'Searchable archives, automated campaign reporting and AI search visibility for agencies, games studios and media companies.',
     seoTitle: 'AI for Media, Games & Creative Agencies, Surrey',
     seoDescription: 'AI knowledge bases, reporting automation, content tagging and design systems for media companies, games studios and agencies. Guildford, Surrey.',
     headline: 'AI systems for media companies, games studios and the agencies that serve them.',
@@ -108,6 +111,7 @@ export const sectors: Sector[] = [
   },
   {
     slug: 'professional-services', name: 'Professional Services',
+    featured: true, proof: 'Twenty years of running professional service firms ourselves',
     blurb: 'Knowledge bases, proposal generation and workflow automation for fee-earning teams.',
     seoTitle: 'AI for Professional Services Firms, Surrey',
     seoDescription: 'AI proposal drafting, knowledge bases, reporting and workflow automation for consultancies, agencies, accountants and law firms. Guildford, Surrey.',
@@ -131,6 +135,7 @@ export const sectors: Sector[] = [
   },
   {
     slug: 'property-construction', name: 'Property & Construction',
+    featured: true, proof: 'Homeconcepts, Central London design and build',
     blurb: 'Field apps, asset data and reporting that cut admin on site and in the office.',
     seoTitle: 'AI for Construction & Property Firms, Surrey',
     seoDescription: 'AI estimating, quoting, client updates and field apps for builders, contractors, developers and property managers. Built in Guildford, Surrey.',

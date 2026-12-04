@@ -1,13 +1,19 @@
 # ARETIV
 
-> ARETIV is a Guildford, Surrey studio that designs, builds and looks after AI-driven systems and processes for established businesses. Real developers, not just tools: we automate the work that slows a business down and keep it secure and compliant as it grows. Two ways to buy: priced packages (10-Day AI Sprint £8,995, two-week Opportunity Audit) or bespoke work scoped and quoted at a fixed price. Founders accountable for every project. The name: art plus active, careful craft that moves a business forward.
+> ARETIV is a Guildford, Surrey studio that designs, builds and looks after AI-driven systems and processes for established businesses. Real developers, not just tools: we automate the work that slows a business down and keep it secure and compliant as it grows. Two ways to buy: priced packages (10-Day AI Sprint £8,995, two-week Opportunity Audit) or bespoke work scoped and quoted at a fixed price. Founders accountable for every project. The name comes from aretē, the Greek word for excellence: a business fully doing what it is for.
 
 ## Who we work with
 
 - Established businesses of 20 to 250 people across Surrey and the South East. Independent clients include Homeconcepts, Thunderbolt Digital and WBK. Our sister agency 1minus1 (same parent company, 1minus1 Limited) was the first business to use our method and is published as an in-house case study.
 
+## How to buy
+
+- Four steps, each one small enough to decide on its own: a free 30-minute opportunity call; a two-week AI Opportunity Audit at a fixed price quoted before you commit; the 10-Day AI Sprint at £8,995 fixed (a working prototype on your data and a go or no-go decision); then build and run, at a fixed price to scope with support from £1,995 a month. See [Approach & Pricing](/approach).
+- [AI Savings Calculator](/ai-savings-calculator): estimate hours recovered, annual value and payback. No email required.
+
 ## Services
 
+- [All services](/services): one team and one method for AI and digital work
 - [AI Services](/ai-services): AI Opportunity Audit, 10-Day AI Sprint, Fractional AI Lead, AI Product Development, Business Process Automation, Data & AI Readiness, AI Adoption Programme, AI Governance & Security, AI Search Visibility (GEO)
 - [Digital Services](/digital-services): Product Strategy & Roadmaps, Proof of Concept, Mobile App Development, Web Platforms & SaaS, Marketing Websites & Headless CMS, Design Systems, Digital Branding
 - [Approach & Pricing](/approach): how we work and what it costs
@@ -19,7 +25,8 @@
 
 ## Sectors
 
-- [Financial Services](/sectors/financial-services), [Healthcare & Life Sciences](/sectors/healthcare-life-sciences), [Retail & Consumer](/sectors/retail-consumer), [Media & Entertainment](/sectors/media-entertainment), [Professional Services](/sectors/professional-services), [Property & Construction](/sectors/property-construction), [Charities & Public Sector](/sectors/charities-public-sector)
+- Deepest track record: [Professional Services](/sectors/professional-services), [Property & Construction](/sectors/property-construction), [Media & Entertainment](/sectors/media-entertainment) (agencies and games studios).
+- Also: [Financial Services](/sectors/financial-services), [Healthcare & Life Sciences](/sectors/healthcare-life-sciences), [Retail & Consumer](/sectors/retail-consumer), [Charities & Public Sector](/sectors/charities-public-sector)
 
 ## Proof
 

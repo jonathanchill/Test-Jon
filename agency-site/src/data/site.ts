@@ -38,20 +38,28 @@ export const site = {
   bookingUrl: '/contact',
   /** Home page showreel. Leave all empty for the placeholder. Set src (self-hosted MP4) or youtubeId / vimeoId. */
   showreel: { src: '', poster: '', youtubeId: '', vimeoId: '' } as { src?: string; poster?: string; youtubeId?: string; vimeoId?: string },
+  /** One-line positioning used where the commercial model is explained. */
+  positioning: 'We find where AI pays back, prove it in a fixed-price sprint, then build and run the software behind it.',
 };
 
+/** Primary navigation: four destinations plus one call to action, so a first-time visitor is not asked to sort themselves before they understand the offer. */
 export const nav = [
-  { label: 'AI Services', href: '/ai-services' },
-  { label: 'Digital Services', href: '/digital-services' },
-  { label: 'Approach & Pricing', href: '/approach' },
+  { label: 'Services', href: '/services' },
   { label: 'Work', href: '/work' },
-  { label: 'Sectors', href: '/sectors' },
+  { label: 'Pricing', href: '/approach' },
   { label: 'About', href: '/about' },
-  { label: 'Insights', href: '/insights' },
 ];
 
+/** The one call to action used on every page. Change it here and the header, footer, heroes and CTA bands follow. */
+export const cta = { label: 'Book a 30-minute call', href: '/contact' };
+
 export const footerNav = [
+  { label: 'AI Services', href: '/ai-services' },
+  { label: 'Digital Services', href: '/digital-services' },
+  { label: 'Sectors', href: '/sectors' },
+  { label: 'Insights', href: '/insights' },
   { label: 'AI Readiness Scorecard', href: '/ai-readiness' },
+  { label: 'AI Savings Calculator', href: '/ai-savings-calculator' },
   { label: 'Areas we serve', href: '/locations' },
   { label: 'Careers', href: '/careers' },
   { label: 'Privacy', href: '/privacy' },

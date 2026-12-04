@@ -1,15 +1,21 @@
 ---
+/**
+ * Client logos. A static row rather than a ticker: with four clients, repeating them on a loop
+ * reads as padding, and a still row lets each name be read and clicked.
+ */
 import { clients } from '@/data/clients';
 interface Props { dark?: boolean }
 const { dark = false } = Astro.props;
-const loop = [...clients, ...clients, ...clients, ...clients];
 ---
-<section class:list={['py-8', dark ? 'bg-ink text-paper' : 'border-y border-line']} aria-label="Clients" data-theme={dark ? 'dark' : undefined}>
-  <div class="container-x mb-5"><p class:list={['eyebrow', dark && 'text-paper/70']}>Trusted by</p></div>
-  <div class="overflow-hidden" style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
-    <ul class="marquee flex w-max items-center gap-20 whitespace-nowrap px-10" style="animation-duration: 36s">
-      {loop.map((c) => (
-        <li class="shrink-0"><a href={c.href} rel="noopener" target="_blank" class:list={['block transition', dark ? 'opacity-70 brightness-0 invert hover:opacity-100' : 'opacity-55 grayscale hover:opacity-100']} title={c.name}><img src={c.src} alt={c.name} width="160" height="40" class:list={['w-auto', c.h ?? 'h-7']} loading="lazy" decoding="async" /></a></li>
+<section class:list={['py-10', dark ? 'bg-ink text-paper' : 'border-y border-line']} aria-label="Clients" data-theme={dark ? 'dark' : undefined}>
+  <div class="container-x flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <p class:list={['eyebrow shrink-0', dark && 'text-paper/70']}>Trusted by</p>
+    <ul class="grid grid-cols-2 items-center gap-x-10 gap-y-8 sm:grid-cols-4 lg:gap-x-16" data-reveal="stagger">
+      {clients.map((c) => (
+        <li class="flex flex-col items-center gap-2 sm:items-start">
+          <a href={c.href} rel="noopener" target="_blank" class:list={['block transition', dark ? 'opacity-70 brightness-0 invert hover:opacity-100' : 'opacity-60 grayscale hover:opacity-100 hover:grayscale-0']} title={c.name}><img src={c.src} alt={c.name} width="160" height="40" class:list={['w-auto', c.h ?? 'h-7']} loading="lazy" decoding="async" /></a>
+          {c.note && <span class:list={['font-mono text-[11px]', dark ? 'text-paper/60' : 'text-muted']}>{c.note}</span>}
+        </li>
       ))}
     </ul>
   </div>

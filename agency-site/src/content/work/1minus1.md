@@ -13,6 +13,7 @@ results:
 featured: true
 placeholder: false
 clientSize: "20–50"
+inHouse: true
 seoTitle: "1minus1: AI Operating Layer, Games Agency"
 seoDescription: "Knowledge base, automated campaign reporting and store page audits for a specialist video game agency. Reporting time down 92%."
 image: "/work/clients/1minus1.webp"

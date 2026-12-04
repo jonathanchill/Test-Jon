@@ -13,6 +13,8 @@ results:
 featured: true
 placeholder: false
 clientSize: "20–50"
+hoursSaved: 276
+hoursBasis: "per account manager per year (6 hours a week over 46 working weeks)"
 seoTitle: "Thunderbolt: AI Search Visibility"
 seoDescription: "A white-labelled AI Search service and reporting automation for a Farnham digital agency. New revenue line, six hours a week back."
 image: "/work/clients/thunderbolt.webp"

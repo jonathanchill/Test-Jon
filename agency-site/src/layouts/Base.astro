@@ -43,7 +43,8 @@ const gtm = import.meta.env.PUBLIC_GTM_ID;
           requestAnimationFrame(tick);
         }
       }, { threshold: 0.5 });
-      document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+      // Markup carries the final value so crawlers and no-JS readers see real numbers; JS rewinds to 0 then counts up.
+      document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => { el.textContent = (el.dataset.prefix ?? '') + '0' + (el.dataset.suffix ?? ''); cio.observe(el); });
       };
       // Elements above the fold must reveal immediately; everything else can wait for idle.
       document.querySelectorAll('[data-reveal], [data-animate]').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });

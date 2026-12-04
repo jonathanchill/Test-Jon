@@ -1,9 +1,11 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { cta } from '@/data/site';
 import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import Faq from '@/components/Faq.astro';
+import CommercialLadder from '@/components/CommercialLadder.astro';
 const models = [
   { name: 'Fixed-price sprint', who: 'For proving an idea fast', price: '10-Day AI Sprint £8,995', includes: ['Senior team only', 'Working prototype on your data', '10 dev days, 2 design, 2 PM', 'Go / no-go decision at the end'], cta: 'Book a sprint' },
   { name: 'Bespoke project', who: 'Anything outside a package', price: 'Fixed price to scope', includes: ['We scope it with you, then quote a fixed price', 'Milestone billing tied to demos', 'Change control you can see', 'Warranty period after launch'], cta: 'Scope a project' },
@@ -19,9 +21,12 @@ const principles = [
   ['Honest scoping', 'If software is not the answer, or a cheaper tool exists, we will tell you.'],
 ];
 ---
-<Base title="Approach & Pricing: AI Systems, Guildford" description="How we work and what it costs: 10-Day AI Sprint at £8,995, bespoke projects at a fixed price to scope, and support from £1,995 a month. Guildford." breadcrumbs={[{ name: 'Approach & Pricing', href: '/approach' }]}>
-  <Hero eyebrow="Approach & pricing" title="How we work, and <span class='text-signal'>what it costs.</span>" lede="Most agencies hide their prices until the third meeting. We would rather you knew the shape of the deal before the first one. Buy a priced package, or have us scope something bespoke and quote a fixed price for it. Either way, a clear scope and a clear number." cta={{ label: 'Get a quote', href: '/contact' }} />
-  <Section eyebrow="Engagement models" title="Pick the shape that fits.">
+<Base title="Approach & Pricing: AI Systems, Guildford" description="How we work and what it costs: 10-Day AI Sprint at £8,995, bespoke projects at a fixed price to scope, and support from £1,995 a month. Guildford." breadcrumbs={[{ name: 'Approach & Pricing', href: '/approach' }]} image="/og/approach.png">
+  <Hero eyebrow="Approach & pricing" title="How we work, and <span class='text-signal'>what it costs.</span>" lede="Most agencies hide their prices until the third meeting. We would rather you knew the shape of the deal before the first one. Buy a priced package, or have us scope something bespoke and quote a fixed price for it. Either way, a clear scope and a clear number." cta={cta} />
+  <Section eyebrow="The ladder" title="Four steps, each one small enough to decide on its own." lede="Most clients climb it in order. You can start at any rung, and stop after any of them.">
+    <CommercialLadder />
+  </Section>
+  <Section eyebrow="Engagement models" title="Pick the shape that fits." class="bg-paper-deep">
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4" data-reveal="stagger">
       {models.map((m) => (
         <div class="card flex flex-col">

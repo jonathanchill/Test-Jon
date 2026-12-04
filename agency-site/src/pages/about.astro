@@ -4,7 +4,7 @@ import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { founders } from '@/data/team';
-import { site } from '@/data/site';
+import { site, cta } from '@/data/site';
 const addr = site.addresses[0];
 const personLd = founders.map((f) => ({
   '@context': 'https://schema.org', '@type': 'Person', name: f.name, jobTitle: f.role,
@@ -21,12 +21,13 @@ const values = [
   ['Ship, measure, improve', 'Working software in weeks, with an agreed number to move and a report against it after launch.'],
 ];
 ---
-<Base title="About Us: Founders of a Guildford AI Studio" description="Meet the founders of ARETIV, a Guildford studio that builds and looks after AI systems for established businesses. Real developers, secure by design." breadcrumbs={[{ name: 'About', href: '/about' }]} jsonLd={personLd}>
-  <Hero eyebrow="About us · Guildford, Surrey" title="Real developers building AI systems, <span class='text-signal'>and staying to look after them.</span>" lede="We are a Guildford studio that designs, builds and runs AI-driven systems and processes for established businesses across Surrey and the South East. The technology changes monthly. The need for someone accountable on your side does not." cta={{ label: 'Book a 30-minute call', href: '/contact' }} />
+<Base title="About Us: Founders of a Guildford AI Studio" description="Meet the founders of ARETIV, a Guildford studio that builds and looks after AI systems for established businesses. Real developers, secure by design." breadcrumbs={[{ name: 'About', href: '/about' }]} jsonLd={personLd} image="/og/about.png">
+  <Hero eyebrow="About us · Guildford, Surrey" title="Real developers building AI systems, <span class='text-signal'>and staying to look after them.</span>" lede="We are a Guildford studio that designs, builds and runs AI-driven systems and processes for established businesses across Surrey and the South East. The technology changes monthly. The need for someone accountable on your side does not." cta={cta} />
 
   <Section eyebrow="The name" title="Why ARETIV.">
     <div class="prose-basic max-w-3xl" data-reveal>
-      <p>ARETIV is art plus active: the craft and the doing. The art is the craft: systems designed properly, built by real developers, tested against real cases before they go anywhere near your customers. The active is what that craft is for: moving your business forward, not producing a deck about it.</p>
+      <p>ARETIV comes from <em>aretē</em>, the Greek word for excellence: a thing fully doing what it is for. For a business, that means every process running as well as it could, every person spending their day on work that needs them, and the systems underneath quietly doing the rest. That is what we are here to build, and it is the standard we hold our own work to.</p>
+      <p>We are not a consultancy that hands over a deck, and we are not a software shop that builds what it is told. The two founders have spent twenty years running and growing businesses as well as building the technology inside them, so the first question on every engagement is commercial: where is the time and money going, and what would it be worth to get it back? Only then do we design the system.</p>
       <p>AI makes that pairing more important, not less. Businesses are being sold tools that promise to run themselves. In our experience they do not. They need people who understand the models, the data, the security risks and the regulations, and who are reachable when a supplier changes something overnight. We are those people: real developers on your side, keeping your systems streamlined, secure and compliant while you run the business.</p>
     </div>
   </Section>

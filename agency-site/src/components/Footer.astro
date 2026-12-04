@@ -1,32 +1,42 @@
 ---
-import { site, nav, footerNav } from '@/data/site';
+import { site, nav, footerNav, cta } from '@/data/site';
 import Logo from '@/components/Logo.astro';
 const year = new Date().getFullYear();
+// Only link social profiles that are real. A bare platform homepage is a placeholder and is hidden until the URL is set.
+const isProfile = (u: string) => /^https?:\/\/[^/]+\/.+/.test(u);
+const socials = [
+  ['LinkedIn', site.social.linkedin],
+  ['YouTube', site.social.youtube],
+  ['Instagram', site.social.instagram],
+  ['X', site.social.x],
+].filter(([, u]) => isProfile(u));
 ---
 <footer class="mt-24 bg-ink text-paper" data-theme="dark">
   <div class="container-x grid gap-12 py-16 lg:grid-cols-12">
     <div class="lg:col-span-5">
       <Logo inverse class="mb-6 h-7" />
       <p class="font-display text-display-md font-bold leading-tight">{site.tagline}</p>
-      <a href="/contact" class="btn-light mt-8">Start a conversation</a>
+      <a href={cta.href} class="btn-light mt-8">{cta.label}</a>
     </div>
     <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-7">
       <div>
         <p class="eyebrow text-paper/70">Explore</p>
-        <ul class="mt-4 space-y-2 text-sm">{nav.map((i) => <li><a href={i.href} class="hover:text-mint">{i.label}</a></li>)}</ul>
+        <ul class="mt-4 space-y-2 text-sm">
+          {nav.map((i) => <li><a href={i.href} class="hover:text-mint">{i.label}</a></li>)}
+          <li><a href="/contact" class="hover:text-mint">Contact</a></li>
+        </ul>
       </div>
       <div>
         <p class="eyebrow text-paper/70">More</p>
         <ul class="mt-4 space-y-2 text-sm">
           {footerNav.map((i) => <li><a href={i.href} class="hover:text-mint">{i.label}</a></li>)}
-          <li><a href="/contact" class="hover:text-mint">Contact</a></li>
         </ul>
       </div>
       <div>
         <p class="eyebrow text-paper/70">Where we work</p>
         <ul class="mt-4 space-y-2 text-sm">
-          <li><a href="/locations" class="hover:text-mint">Guildford studio</a></li>
-          <li><a href="/locations" class="hover:text-mint">All areas</a></li>
+          <li><a href="/contact" class="hover:text-mint">Guildford studio</a></li>
+          <li><a href="/locations" class="hover:text-mint">Surrey and the South East</a></li>
         </ul>
       </div>
       <div class="col-span-2 sm:col-span-1">
@@ -36,19 +46,18 @@ const year = new Date().getFullYear();
           <li><a href={site.phoneHref} class="hover:text-mint">{site.phone}</a></li>
           {site.addresses.map((a) => <li class="text-paper/70"><span class="block text-paper">{a.label}</span>{a.lines.join(', ')}</li>)}
         </ul>
-        <ul class="mt-6 flex flex-wrap gap-4 text-sm">
-          <li><a href={site.social.linkedin} rel="noopener" class="hover:text-mint">LinkedIn</a></li>
-          <li><a href={site.social.youtube} rel="noopener" class="hover:text-mint">YouTube</a></li>
-          <li><a href={site.social.instagram} rel="noopener" class="hover:text-mint">Instagram</a></li>
-          <li><a href={site.social.x} rel="noopener" class="hover:text-mint">X</a></li>
-        </ul>
+        {socials.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-4 text-sm">
+            {socials.map(([label, href]) => <li><a href={href} rel="noopener" class="hover:text-mint">{label}</a></li>)}
+          </ul>
+        )}
       </div>
     </div>
   </div>
   <div class="border-t border-paper/10">
     <div class="container-x flex flex-col gap-3 py-6 text-xs text-paper/70 sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} {site.tradingName} is a trading name of {site.legalName}. All rights reserved.</p>
-      <p>{site.certifications.length ? `Certified: ${site.certifications.join(' · ')}` : ''}</p>
+      {site.certifications.length > 0 && <p>Certified: {site.certifications.join(' · ')}</p>}
     </div>
   </div>
 </footer>

@@ -1,0 +1,51 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/Hero.astro';
+import Section from '@/components/Section.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import CommercialLadder from '@/components/CommercialLadder.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { byGroup, pillars } from '@/data/services';
+import { sectors } from '@/data/sectors';
+import { site, cta } from '@/data/site';
+const ai = byGroup('ai');
+const digital = byGroup('digital');
+const featured = sectors.filter((s) => s.featured);
+---
+<Base title="AI & Digital Services for Businesses of 20 to 250" description={`${site.positioning} AI consultancy, automation, product and web development from Guildford, Surrey.`} breadcrumbs={[{ name: 'Services', href: '/services' }]} image="/og/services.png">
+  <Hero eyebrow="Services" title="One offer, start to finish: find it, prove it, <span class='text-signal'>build it, run it.</span>" lede={`${site.positioning} The AI work and the digital work are one team and one method, so you are never passed between suppliers.`} cta={cta} secondary={{ label: 'Estimate what AI could save you', href: '/ai-savings-calculator' }} />
+
+  <Section eyebrow="How you buy" title="Four steps, each one small enough to decide on its own." lede="Start with a free call. Stop after any step. Fixed prices at every stage, published or quoted before you commit.">
+    <CommercialLadder />
+  </Section>
+
+  <Section id="ai" eyebrow="AI services" title="Put AI to work in the business you already run." lede="Strategy, development and adoption, built with evaluation sets, guardrails and monitoring so the results hold up in production." class="bg-paper-deep">
+    {pillars.ai.map((p) => (
+      <div class="mb-12 last:mb-0">
+        <h3 class="text-2xl font-bold">{p.name}</h3>
+        <p class="mt-2 max-w-2xl text-ink/70">{p.blurb}</p>
+        <div class="mt-6 grid gap-6 md:grid-cols-3" data-reveal="stagger">{ai.filter((s) => s.pillar === p.name).map((s) => <ServiceCard service={s} />)}</div>
+      </div>
+    ))}
+    <a href="/ai-services" class="btn-outline mt-10">AI services in depth</a>
+  </Section>
+
+  <Section id="digital" eyebrow="Digital services" title="The products and platforms the AI runs inside." lede="Apps, platforms, websites and design systems engineered to perform and built to change. The execution layer for everything above.">
+    {pillars.digital.map((p) => (
+      <div class="mb-12 last:mb-0">
+        <h3 class="text-2xl font-bold">{p.name}</h3>
+        <p class="mt-2 max-w-2xl text-ink/70">{p.blurb}</p>
+        <div class="mt-6 grid gap-6 md:grid-cols-3" data-reveal="stagger">{digital.filter((s) => s.pillar === p.name).map((s) => <ServiceCard service={s} />)}</div>
+      </div>
+    ))}
+    <a href="/digital-services" class="btn-outline mt-10">Digital services in depth</a>
+  </Section>
+
+  <Section dark eyebrow="Sectors" title="Where we have the deepest track record.">
+    <div class="grid gap-6 md:grid-cols-3" data-reveal="stagger">
+      {featured.map((s) => <a href={`/sectors/${s.slug}`} class="rounded-3xl border border-paper/15 p-7 transition hover:border-mint"><h3 class="text-xl font-bold">{s.name}</h3><p class="mt-3 text-paper/70">{s.blurb}</p><p class="mt-4 font-mono text-xs text-mint">Proof: {s.proof}</p></a>)}
+    </div>
+    <a href="/sectors" class="btn-light mt-10">All seven sectors</a>
+  </Section>
+  <CtaBand />
+</Base>

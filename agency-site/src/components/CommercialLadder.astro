@@ -1,0 +1,30 @@
+---
+/**
+ * The four-step commercial ladder: the one place the offer progression is explained.
+ * Each step is a small, bounded commitment, so a buyer never has to decide on the big build first.
+ */
+import { cta } from '@/data/site';
+interface Props { dark?: boolean }
+const { dark = false } = Astro.props;
+const steps = [
+  { n: '1', title: 'Opportunity call', price: 'Free', time: '30 minutes', body: 'Bring a problem. We tell you honestly whether AI, software or neither is the answer, and what a first project would look like.', href: '/contact', link: cta.label },
+  { n: '2', title: 'AI Opportunity Audit', price: 'Fixed price, quoted before you commit', time: '2 weeks', body: 'We map your processes and data, rank the opportunities by value and readiness, and hand you a 90-day plan with the economics behind each one.', href: '/services/ai-opportunity-audit', link: 'About the audit' },
+  { n: '3', title: '10-Day AI Sprint', price: '£8,995 fixed', time: '10 working days', body: 'A working prototype on your data, scored against a metric you set, and a go or no-go decision. Proof of value before any larger spend.', href: '/services/ten-day-ai-sprint', link: 'About the sprint' },
+  { n: '4', title: 'Build and run', price: 'Fixed price to scope · support from £1,995 a month', time: 'Weeks, not quarters', body: 'The production system, built inside your own accounts with evals, guardrails and monitoring, then looked after by the people who built it.', href: '/approach', link: 'Engagement models' },
+];
+---
+<ol class="grid gap-5 md:grid-cols-2 xl:grid-cols-4" data-reveal="stagger">
+  {steps.map((s) => (
+    <li class:list={['relative flex flex-col rounded-3xl p-7', dark ? 'border border-paper/15' : 'border border-line bg-white/70']}>
+      <div class="flex items-center justify-between">
+        <span class:list={['grid h-10 w-10 place-items-center rounded-full font-mono text-sm', dark ? 'bg-paper/10 text-mint' : 'bg-paper-deep text-signal']}>{s.n}</span>
+        <span class:list={['rounded-full px-3 py-1 text-xs font-semibold', dark ? 'bg-paper/10 text-paper' : 'bg-mint text-ink']}>{s.time}</span>
+      </div>
+      <h3 class="mt-5 text-xl font-bold">{s.title}</h3>
+      <p class:list={['mt-1 font-mono text-sm', dark ? 'text-mint' : 'text-signal']}>{s.price}</p>
+      <p class:list={['mt-4 flex-1 text-sm', dark ? 'text-paper/70' : 'text-ink/70']}>{s.body}</p>
+      <a href={s.href} class:list={['mt-6 text-sm font-semibold underline underline-offset-4', dark ? 'decoration-paper hover:text-mint' : 'decoration-ink hover:text-signal hover:decoration-signal']}>{s.link}</a>
+    </li>
+  ))}
+</ol>
+<p class:list={['mt-6 text-sm', dark ? 'text-paper/60' : 'text-muted']}>Prices exclude VAT. You can start at any step, and most clients stop to decide after each one.</p>

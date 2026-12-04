@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { cta } from '@/data/site';
 import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
 import ServiceCard from '@/components/ServiceCard.astro';
@@ -13,7 +14,7 @@ const services = byGroup('digital');
 const work = (await getCollection('work')).filter((w) => w.data.category === 'Digital').sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 ---
 <Base title="Web & App Development, Guildford" description="Digital strategy, mobile apps, web platforms, headless CMS websites, design systems and branding from a Guildford studio serving Surrey." breadcrumbs={[{ name: 'Digital Services', href: '/digital-services' }]}>
-  <Hero eyebrow="Digital Services" title="Strategy, design and build for products people <span class='text-signal'>come back to.</span>" lede="Apps, platforms and websites engineered to perform and built to change. We bring senior strategists, designers and engineers to every project, and we hand over code and documentation your team can own." cta={{ label: 'Arrange a discovery call', href: '/contact' }} />
+  <Hero eyebrow="Digital Services" title="Strategy, design and build for products people <span class='text-signal'>come back to.</span>" lede="Apps, platforms and websites engineered to perform and built to change. We bring senior strategists, designers and engineers to every project, and we hand over code and documentation your team can own." cta={cta} />
 
   <Section eyebrow="Packaged or bespoke" title="Two ways to buy digital work from us." lede="Start with a priced package, or tell us what you need and we will scope it and quote a fixed price. Both come with the same senior team and the same security and testing standards.">
     <PricingModes compact />

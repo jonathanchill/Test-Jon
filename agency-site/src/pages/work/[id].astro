@@ -13,6 +13,9 @@ const d = entry.data;
 const more = (await getCollection('work')).filter((w) => w.id !== entry.id).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 const hue = (d.order * 47) % 360;
 const logo = clients.find((c) => c.name.toLowerCase() === d.client.toLowerCase());
+// What the recovered hours are worth at typical fully loaded costs, so a buyer can read the result in pounds.
+const rates = [30, 45, 60, 75];
+const gbp = (n: number) => '£' + Math.round(n).toLocaleString('en-GB');
 const caseLd = {
   '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.seoDescription ?? d.summary,
   datePublished: `${d.year}-06-01`, dateModified: '2026-12-01',
@@ -27,7 +30,7 @@ const caseLd = {
 <Base title={d.seoTitle ?? d.title} description={d.seoDescription ?? d.summary} type="article" image={d.image} breadcrumbs={[{ name: 'Work', href: '/work' }, { name: d.client, href: `/work/${entry.id}` }]} jsonLd={caseLd}>
   <article>
     <header class="container-x pt-16 lg:pt-24">
-      <p class="eyebrow">{d.client} · {d.sector} · {d.year}</p>
+      <p class="eyebrow">{d.client} · {d.sector} · {d.year}{d.inHouse && ' · In-house case study'}</p>
       <h1 class="mt-4 max-w-4xl text-display-lg font-bold leading-[1.02]">{d.title}</h1>
       <p class="mt-6 max-w-2xl text-xl text-ink/75">{d.summary}</p>
       {d.placeholder && <p class="mt-6 inline-block rounded-full bg-ember px-4 py-1 text-sm font-semibold text-white">Draft case study. Figures are illustrative until the client has signed them off.</p>}
@@ -43,6 +46,18 @@ const caseLd = {
           <div><dt class="eyebrow">Client</dt><dd class="mt-2 text-lg font-semibold">{d.client}</dd><dd class="text-sm text-muted">{d.sector}{d.clientSize && ` · ${d.clientSize} employees`}</dd></div>
           <div><dt class="eyebrow">Services</dt><dd class="mt-2 flex flex-wrap gap-2">{d.services.map((s) => <span class="rounded-full border border-line px-3 py-1 text-sm">{s}</span>)}</dd></div>
           {d.results.length > 0 && <div><dt class="eyebrow">Results</dt><dd class="mt-2 grid gap-4">{d.results.map((r) => <div><p class="font-display text-4xl font-bold text-signal">{r.value}</p><p class="text-sm text-muted">{r.label}</p></div>)}</dd></div>}
+          {d.hoursSaved && (
+            <div>
+              <dt class="eyebrow">What the time is worth</dt>
+              <dd class="mt-2 text-sm text-ink/70">{d.hoursSaved.toLocaleString('en-GB')} hours {d.hoursBasis}, valued at a fully loaded cost per hour of:</dd>
+              <dd class="mt-3 overflow-hidden rounded-2xl border border-line text-sm">
+                <table class="w-full">
+                  <tbody>{rates.map((r) => <tr class="border-b border-line last:border-0"><td class="px-4 py-2 text-muted">£{r} per hour</td><td class="px-4 py-2 text-right font-semibold">{gbp(d.hoursSaved! * r)}</td></tr>)}</tbody>
+                </table>
+              </dd>
+              <dd class="mt-2 text-xs text-muted">Capacity returned to the team, before any extra revenue from faster turnaround. <a href="/ai-savings-calculator" class="underline decoration-ink underline-offset-4 hover:text-signal">Run your own numbers.</a></dd>
+            </div>
+          )}
         </dl>
       </aside>
       <div class="prose-basic lg:col-span-8"><Content /></div>

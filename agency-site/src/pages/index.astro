@@ -2,12 +2,11 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
-import WorkCard from '@/components/WorkCard.astro';
 import Testimonials from '@/components/Testimonials.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import Faq from '@/components/Faq.astro';
-import { site } from '@/data/site';
-import { pillars, services } from '@/data/services';
+import { site, cta } from '@/data/site';
+import { pillars } from '@/data/services';
 import { getCollection } from 'astro:content';
 import HeroCards from '@/components/HeroCards.astro';
 import Pipeline from '@/components/diagrams/Pipeline.astro';
@@ -19,22 +18,23 @@ import WorkGallery from '@/components/WorkGallery.astro';
 import Showreel from '@/components/Showreel.astro';
 import Founders from '@/components/Founders.astro';
 import PricingModes from '@/components/PricingModes.astro';
+import CommercialLadder from '@/components/CommercialLadder.astro';
+import SavingsCalculator from '@/components/SavingsCalculator.astro';
 import { sectors } from '@/data/sectors';
 import Bento from '@/components/diagrams/Bento.astro';
 
-const work = (await getCollection('work')).filter((w) => w.data.featured).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
-const quick = services.filter((s) => s.from);
 const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const featuredSectors = sectors.filter((s) => s.featured);
 ---
-<Base title="AI Systems & Product Development, Guildford" description={site.description}>
+<Base title="AI Systems & Product Development, Guildford" description={site.description} image="/og/home.png">
   <Hero
-    eyebrow="AI systems · automation · Guildford, Surrey"
+    eyebrow="AI systems and automation for businesses of 20 to 250 people"
     split
     title="Less admin. Lower costs. <span class='text-signal'>AI built by real developers.</span>"
     lede="We are a Guildford studio of real developers who design, build and look after AI-driven systems, processes and products for established businesses: automating the work that slows you down and keeping it secure and compliant as you grow. Packaged or bespoke, at a fixed price. We guide you to a leaner, more cost-effective and more powerful business."
-    cta={{ label: 'Book a 30-minute call', href: '/contact' }}
+    cta={cta}
     secondary={{ label: 'Take the AI readiness scorecard', href: '/ai-readiness' }}
-  ><HeroCards /></Hero>
+  ><HeroCards /><p class="mt-2 text-center font-mono text-[11px] text-muted lg:text-right">Illustrative product views</p></Hero>
 
   <ClientStrip />
 
@@ -53,8 +53,8 @@ const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sor
     <div class="mt-14 grid items-center gap-12 lg:grid-cols-2">
       <div data-reveal>
         <p class="eyebrow">What it looks like in production</p>
-        <h3 class="mt-3 text-display-md font-bold">Real numbers, not a demo.</h3>
-        <p class="mt-4 text-lg text-ink/70">The cards on the right are the kind of dashboard every client gets: evaluation scores, hours returned, cost per task and a live audit trail. If the number does not move, we tell you.</p>
+        <h3 class="mt-3 text-display-md font-bold">A dashboard you can hold us to.</h3>
+        <p class="mt-4 text-lg text-ink/70">Every client gets a view like the one on the right: evaluation scores, hours returned, cost per task and a live audit trail. If the number does not move, we tell you. The figures shown here are illustrative; the measured ones are in the <a href="/work" class="underline decoration-ink underline-offset-4 hover:text-signal">case studies</a>.</p>
       </div>
       <Bento />
     </div>
@@ -62,7 +62,7 @@ const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sor
 
   <WorkGallery />
 
-  <Section dark eyebrow="What we do" title="New processes that cut cost. New products that drive growth.">
+  <Section dark eyebrow="What we do" title="New processes that cut cost. New products that drive growth." lede="One team and one method for both. The digital work is the execution layer the AI runs inside, so you are never passed between suppliers.">
     <div class="grid gap-10 lg:grid-cols-2" data-reveal="stagger">
       <div class="rounded-3xl border border-paper/15 p-8">
         <p class="eyebrow text-mint">AI Services</p>
@@ -83,7 +83,12 @@ const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sor
     </div>
   </Section>
 
-  <Section eyebrow="Plugs into what you own" title="One governed AI layer. Every system you already run." lede="We do not replace your stack. We connect it. Policies, evals and an audit log sit between your tools and any model, so you can swap vendors without rebuilding.">
+  <Section eyebrow="What could it be worth?" title="Estimate what AI could save your business." lede="Move the sliders to match your team. No email, no sign-up. If the number is worth a conversation, book the call.">
+    <SavingsCalculator compact />
+    <p class="mt-6 text-sm text-muted">Illustrative: 46 working weeks a year and full adoption from day one. <a href="/ai-savings-calculator" class="underline decoration-ink underline-offset-4 hover:text-signal">Full calculator and assumptions</a>.</p>
+  </Section>
+
+  <Section eyebrow="Plugs into what you own" title="One governed AI layer. Every system you already run." lede="We do not replace your stack. We connect it. Policies, evals and an audit log sit between your tools and any model, so you can swap vendors without rebuilding." class="bg-paper-deep">
     <div class="grid items-center gap-12 lg:grid-cols-2">
       <RadialMap items={[{ label: 'CRM' }, { label: 'ERP' }, { label: 'Email & docs' }, { label: 'Data warehouse' }, { label: 'Slack & Teams' }, { label: 'Customer portal' }]} />
       <ul class="space-y-5" data-reveal="stagger">
@@ -96,28 +101,19 @@ const posts = (await getCollection('insights')).filter((p) => !p.data.draft).sor
     </div>
   </Section>
 
-  <Section eyebrow="How you buy" title="Packaged or bespoke. Either way, a fixed price." lede="Pick a priced package to start fast, or have us scope something bespoke and quote a fixed price for it. No day-rate surprises.">
-    <div class="grid gap-6 md:grid-cols-2" data-reveal="stagger">
-      {quick.map((s) => (
-        <a href={`/services/${s.slug}`} class="card group">
-          <div class="flex items-center justify-between"><p class="eyebrow">{s.pillar}</p><span class="rounded-full bg-mint px-3 py-1 text-xs font-semibold">{s.timeline}</span></div>
-          <h3 class="mt-3 text-2xl font-bold group-hover:text-signal">{s.title}</h3>
-          <p class="mt-3 text-ink/70">{s.summary}</p>
-          <ul class="mt-5 space-y-1 text-sm text-ink/70">{s.outcomes.map((o) => <li>— {o}</li>)}</ul>
-        </a>
-      ))}
+  <Section eyebrow="How you buy" title={site.positioning} lede="Four steps, each one small enough to decide on its own. Start with a free call, stop after any step, and know the price before you commit to the next.">
+    <CommercialLadder />
+    <PricingModes />
+  </Section>
+
+  <Section eyebrow="Sectors" title="Built for your industry, not a generic template." lede="Our published work is in professional services, property and construction, and media and agencies. The same engineering rigour applies in four more sectors, shaped around the regulation, data and customers each one actually has." class="bg-paper-deep">
+    <div class="grid items-center gap-12 lg:grid-cols-2">
+      <RadialMap tint="mint" items={sectors.slice(0, 6).map((x) => ({ label: x.name }))} />
+      <ul class="space-y-4" data-reveal="stagger">
+        {featuredSectors.map((s) => <li><a href={`/sectors/${s.slug}`} class="card group block"><h3 class="text-xl font-semibold group-hover:text-signal">{s.name}</h3><p class="mt-2 text-ink/70">{s.blurb}</p><p class="mt-3 font-mono text-xs text-signal">Proof: {s.proof}</p></a></li>)}
+      </ul>
     </div>
-      <PricingModes />
-  </Section>
-
-  <Section eyebrow="Sectors" title="Built for your industry, not a generic template." lede="The same engineering rigour, shaped around the regulation, data and customers your sector actually has." class="bg-paper-deep">
-    <RadialMap tint="mint" items={sectors.slice(0, 6).map((x) => ({ label: x.name }))} />
-    <a href="/sectors" class="btn-outline mt-10">All sectors</a>
-  </Section>
-
-  <Section eyebrow="Selected work" title="Proof, not promises.">
-    <div class="grid gap-10 md:grid-cols-2" data-reveal="stagger">{work.map((w, i) => <WorkCard entry={w} large={i < 2} />)}</div>
-    <a href="/work" class="btn-outline mt-12">See all work</a>
+    <a href="/sectors" class="btn-outline mt-10">All seven sectors</a>
   </Section>
 
   <Section eyebrow="Kind words" title="What clients say."><Testimonials /></Section>

@@ -10,7 +10,7 @@ const v = site.showreel ?? {};
 const hasVideo = Boolean(v.src || v.youtubeId || v.vimeoId);
 const embed = v.youtubeId ? `https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1&rel=0` : v.vimeoId ? `https://player.vimeo.com/video/${v.vimeoId}?autoplay=1` : '';
 ---
-<section class="container-x py-10 lg:py-14" aria-label="Showreel">
+{hasVideo && <section class="container-x py-10 lg:py-14" aria-label="Showreel">
   <figure class="showreel group relative aspect-[4/3] sm:aspect-video w-full overflow-hidden rounded-[1.75rem] border border-line bg-ink shadow-[0_30px_60px_-30px_rgba(11,15,26,.45)]" data-reveal data-embed={embed || undefined}>
     {v.src ? (
       <video class="h-full w-full object-cover" src={v.src} poster={v.poster} controls playsinline preload="metadata"></video>
@@ -32,7 +32,7 @@ const embed = v.youtubeId ? `https://www.youtube-nocookie.com/embed/${v.youtubeI
       </>
     )}
   </figure>
-</section>
+</section>}
 <script>
   // Click-to-load embeds: swap the placeholder for the iframe only when someone presses play.
   document.querySelectorAll<HTMLElement>('.showreel[data-embed]').forEach((fig) => {

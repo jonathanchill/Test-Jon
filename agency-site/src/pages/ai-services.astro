@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { cta } from '@/data/site';
 import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
 import ServiceCard from '@/components/ServiceCard.astro';
@@ -19,7 +20,7 @@ const steps = [
 ];
 ---
 <Base title="AI Consultancy & Development, Guildford" description="AI consultancy, development and adoption for businesses of 20 to 250 people. Fixed-price audits, 10-day sprints, automation and governance. Guildford." breadcrumbs={[{ name: 'AI Services', href: '/ai-services' }]}>
-  <Hero eyebrow="AI Services" title="AI consultancy and development that ends in <span class='text-signal'>working software.</span>" lede="AI is reshaping how every business operates. We help you find the real opportunities, prove them fast and build systems your teams trust. Every engagement has a number attached and a decision at the end." cta={{ label: 'Book a free AI consultation', href: '/contact' }} secondary={{ label: 'Take the readiness scorecard', href: '/ai-readiness' }} />
+  <Hero eyebrow="AI Services" title="AI consultancy and development that ends in <span class='text-signal'>working software.</span>" lede="AI is reshaping how every business operates. We help you find the real opportunities, prove them fast and build systems your teams trust. Every engagement has a number attached and a decision at the end." cta={cta} secondary={{ label: 'Take the readiness scorecard', href: '/ai-readiness' }} />
 
   <Section eyebrow="Packaged or bespoke" title="Two ways to buy AI work from us." lede="Start with a priced package, or tell us what you need and we will scope it and quote a fixed price. Both come with the same senior team and the same security and testing standards.">
     <PricingModes compact />
@@ -43,5 +44,5 @@ const steps = [
   <Section eyebrow="Selected AI work" title="Recent AI projects.">
     <div class="grid gap-8 md:grid-cols-3">{work.map((w) => <WorkCard entry={w} />)}</div>
   </Section>
-  <CtaBand title="Let's talk about your AI opportunity" />
+  <CtaBand title="Talk to us about your AI opportunity" />
 </Base>

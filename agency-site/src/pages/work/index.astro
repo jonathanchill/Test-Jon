@@ -9,7 +9,7 @@ import Section from '@/components/Section.astro';
 const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: workIntro.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Base title="Case Studies: AI Automation & Digital" description="Case studies from ARETIV: AI automation, AI search visibility, web platforms and product data engines for businesses across Surrey and the UK." breadcrumbs={[{ name: 'Work', href: '/work' }]} jsonLd={faqLd}>
+<Base title="Case Studies: AI Automation & Digital" description="Case studies from ARETIV: AI automation, AI search visibility, web platforms and product data engines for businesses across Surrey and the UK." breadcrumbs={[{ name: 'Work', href: '/work' }]} image="/og/work.png" jsonLd={faqLd}>
   <Hero eyebrow="Our work" title="Proof, <span class='text-signal'>not promises.</span>" lede="Every project below started with a number we agreed to move. Our clients are established businesses of 20 to 250 people. Filter by AI or digital." />
   <section class="container-x py-16 lg:py-24">
     <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter case studies">

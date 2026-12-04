@@ -1,19 +1,27 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { cta } from '@/data/site';
 import Hero from '@/components/Hero.astro';
 import Section from '@/components/Section.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { sectors } from '@/data/sectors';
 import { sectorsIntro } from '@/data/hubCopy';
+const featured = sectors.filter((s) => s.featured);
+const others = sectors.filter((s) => !s.featured);
 ---
-<Base title="AI & Digital Services by Industry Sector" description="AI and digital systems shaped around your industry: finance, healthcare, retail, media, professional services, property and charities. Guildford." breadcrumbs={[{ name: 'Sectors', href: '/sectors' }]}>
-  <Hero eyebrow="Sectors" title="Every sector has its own pressures. <span class='text-signal'>We have done the homework.</span>" lede="The same engineering rigour, shaped around the regulation, data and customers your industry actually has. We're built for established businesses of 20 to 250 people." cta={{ label: 'Arrange a discovery call', href: '/contact' }} />
-  <Section eyebrow="Why sector matters" title="Where does AI pay back in your industry?">
+<Base title="AI & Digital Services by Industry Sector" description="AI and digital systems shaped around your industry: professional services, property, media and agencies first, plus finance, healthcare, retail and charities. Guildford." breadcrumbs={[{ name: 'Sectors', href: '/sectors' }]} image="/og/sectors.png">
+  <Hero eyebrow="Sectors" title="Three sectors where we have shipped. <span class='text-signal'>Four more where the method fits.</span>" lede="Professional services, property and construction, and media and agencies are where our published work sits. The same engineering rigour applies elsewhere, shaped around the regulation, data and customers each industry actually has. Built for established businesses of 20 to 250 people." cta={cta} />
+  <Section eyebrow="Deepest track record" title="Where we have named client work.">
+    <div class="grid gap-6 md:grid-cols-3" data-reveal="stagger">
+      {featured.map((s) => <a href={`/sectors/${s.slug}`} class="card group flex flex-col"><h2 class="text-xl font-semibold group-hover:text-signal">{s.name}</h2><p class="mt-3 flex-1 text-ink/70">{s.blurb}</p><p class="mt-4 font-mono text-xs text-signal">Proof: {s.proof}</p><span class="mt-5 text-sm font-semibold underline decoration-ink underline-offset-4">How we help</span></a>)}
+    </div>
+  </Section>
+  <Section eyebrow="Why sector matters" title="Where does AI pay back in your industry?" class="bg-paper-deep">
     <div class="prose-basic max-w-3xl" data-reveal>{sectorsIntro.paragraphs.map((t) => <p>{t}</p>)}</div>
   </Section>
-  <Section eyebrow="Choose your sector" title="Which industries do we work in?" class="bg-paper-deep">
+  <Section eyebrow="Also" title="Four more sectors where the same method applies.">
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
-      {sectors.map((s) => <a href={`/sectors/${s.slug}`} class="card group flex flex-col"><h2 class="text-xl font-semibold group-hover:text-signal">{s.name}</h2><p class="mt-3 flex-1 text-ink/70">{s.blurb}</p><span class="mt-5 text-sm font-semibold underline decoration-ink underline-offset-4">How we help</span></a>)}
+      {others.map((s) => <a href={`/sectors/${s.slug}`} class="card group flex flex-col"><h2 class="text-xl font-semibold group-hover:text-signal">{s.name}</h2><p class="mt-3 flex-1 text-ink/70">{s.blurb}</p><span class="mt-5 text-sm font-semibold underline decoration-ink underline-offset-4">How we help</span></a>)}
     </div>
   </Section>
   <CtaBand />
