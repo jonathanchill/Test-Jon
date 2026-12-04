@@ -6,7 +6,7 @@ const spark = [12, 18, 14, 22, 20, 28, 26, 34, 31, 40, 38, 47, 52, 50, 58];
 const w = 260, h = 80, max = Math.max(...spark);
 const pts = spark.map((v, i) => `${(i / (spark.length - 1)) * w},${h - (v / max) * (h - 8) - 4}`).join(' ');
 const bars = [['Before', 100, 'bg-ink/20'], ['After', 31, 'bg-signal']] as const;
-const log = ['Invoice #4471 classified → Approvals', 'Policy check passed · 0 PII', 'Proposal drafted for Acme (2m 14s)', 'Model update detected · 212 evals re-run', 'Eval score 96.1% · no regressions'];
+const log = ['Invoice #4471 classified → Approvals', 'Policy check passed · 0 PII', 'Proposal drafted for Limited Company (2m 14s)', 'Model update detected · 212 evals re-run', 'Eval score 96.1% · no regressions'];
 ---
 <div class:list={['grid gap-4 md:grid-cols-6', cls]} data-reveal="stagger">
   <div class="card md:col-span-2 flex flex-col justify-between">
