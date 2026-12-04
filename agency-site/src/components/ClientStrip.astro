@@ -5,7 +5,6 @@ const { dark = false } = Astro.props;
 const loop = [...clients, ...clients, ...clients, ...clients];
 ---
 <section class:list={['py-8', dark ? 'bg-ink text-paper' : 'border-y border-line']} aria-label="Clients" data-theme={dark ? 'dark' : undefined}>
-  <div class="container-x mb-5"><p class:list={['eyebrow', dark && 'text-paper/70']}>Trusted by</p></div>
   <div class="overflow-hidden" style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
     <ul class="marquee flex w-max items-center gap-20 whitespace-nowrap px-10" style="animation-duration: 36s">
       {loop.map((c) => (
